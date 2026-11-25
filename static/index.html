@@ -1,0 +1,5010 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10241c">
+  <meta name="robots" content="noindex">
+  <title>Го на баскет — запись на игры</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%20cx%3D%2234%25%22%20cy%3D%2230%25%22%20r%3D%2272%25%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23ff8a52%22%2F%3E%3Cstop%20offset%3D%2248%25%22%20stop-color%3D%22%23ef4d12%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%23c2360c%22%2F%3E%3C%2FradialGradient%3E%3CclipPath%20id%3D%22c%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cg%20clip-path%3D%22url(%23c)%22%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%2230%22%20fill%3D%22url(%23g)%22%2F%3E%3Cpath%20d%3D%22M32%200v64M0%2032h64M5%2015c9%2011%2017%2015%2027%2015s18-4%2027-15M5%2049c9-11%2017-15%2027-15s18%204%2027%2015%22%20fill%3D%22none%22%20stroke%3D%22%232a1006%22%20stroke-width%3D%222.6%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Unbounded:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --court: #10241c;
+      --ink: #17241c;
+      --paper: #f7f3ea;
+      --paper-2: #efe6d4;
+      --line: rgba(23, 36, 28, 0.1);
+      --orange: #ef4d12;
+      --cream: #f6f1e7;
+      --muted: #5d6b63;
+      --good: #24520f;
+      --bad: #8a1c12;
+    }
+
+    * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+    dialog:not([open]) { display: none !important; }
+
+    html, body { height: 100%; }
+    button, a, summary, label, input, select, textarea, .tab, .mark, .chip, .swatch, .pass-chip, .day-fold, .info-btn, .teams-tool, .icon-btn, .pager-btn, .teams-btn, .more, .reveal, .ball-btn, .bug-btn {
+      -webkit-tap-highlight-color: transparent;
+      tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      height: 100%;
+      color: var(--cream);
+      font-family: Manrope, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 50% 120%, rgba(239, 77, 18, 0.18), transparent 42%),
+        var(--court);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+      overflow: hidden;
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      max-width: 1180px;
+      min-height: 44px;
+      margin: 0 auto 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ball-dock {
+      position: relative;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      touch-action: none;
+      user-select: none;
+      overflow: visible;
+    }
+    .logout-rail {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      margin: 0;
+      padding: 0 4px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(246, 241, 231, 0.16);
+      box-shadow: inset 0 0 0 1.5px rgba(246, 241, 231, 0.28);
+      color: var(--cream);
+      font: inherit;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transform: scale(0.55);
+      pointer-events: none;
+    }
+    .ball-dock.reveal-logout .logout-rail {
+      animation: logout-rail-in 0.55s cubic-bezier(0.22, 1.2, 0.36, 1) forwards;
+    }
+    .ball-dock.logout-confirm .logout-rail {
+      animation: logout-rail-confirm 0.45s ease forwards;
+    }
+    @keyframes logout-rail-in {
+      0% { opacity: 0; transform: scale(0.55); }
+      60% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+    @keyframes logout-rail-confirm {
+      0% { opacity: 1; transform: scale(1); background: rgba(246, 241, 231, 0.16); }
+      50% { opacity: 1; transform: scale(1.12); background: rgba(239, 77, 18, 0.45); }
+      100% { opacity: 1; transform: scale(1); background: rgba(239, 77, 18, 0.55); }
+    }
+
+    .ball-btn {
+      appearance: none;
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 46px;
+      height: 46px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+      touch-action: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .ball-dock.dragging .ball-btn { transition: none; animation: none; }
+    .ball-dock.hint-enter .ball-btn,
+    .ball-dock.hint-exit .ball-btn,
+    .ball-dock.hint-away .ball-btn {
+      position: fixed;
+      left: var(--hint-left);
+      top: var(--hint-top);
+      width: var(--hint-size);
+      height: var(--hint-size);
+      margin: 0;
+      z-index: 80;
+      pointer-events: none;
+      transition: none;
+    }
+    .ball-dock.hint-away .ball-btn { opacity: 0; }
+    .ball-dock.hint-idle .logout-rail,
+    .ball-dock.hint-exit .logout-rail,
+    .ball-dock.hint-away .logout-rail {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .ball, .ball-gap {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 auto;
+      display: block;
+    }
+    .ball-flight {
+      position: fixed;
+      z-index: 50;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .eyebrow {
+      margin: 0 0 2px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffb089;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: clamp(34px, 7vw, 56px);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    .sheet {
+      width: fit-content;
+      max-width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .wrap > .sheet {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+
+    .wrap > .sheet { position: relative; }
+    .wrap > .sheet.locked {
+      width: 100%;
+      max-width: min(1180px, 100%);
+      min-width: 0;
+    }
+    .sheet.locked #board {
+      filter: blur(7px);
+      pointer-events: none;
+      user-select: none;
+    }
+    .lock {
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+    }
+    .sheet.locked .lock {
+      position: fixed;
+      inset: 0;
+      padding:
+        max(16px, env(safe-area-inset-top))
+        max(16px, env(safe-area-inset-right))
+        max(16px, env(safe-area-inset-bottom))
+        max(16px, env(safe-area-inset-left));
+    }
+    .lock-card {
+      width: min(360px, 100%);
+      max-width: 100%;
+      padding: 22px 20px;
+      border-radius: 20px;
+      text-align: center;
+      color: var(--ink);
+      background: var(--paper);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.35);
+      box-sizing: border-box;
+    }
+    .lock-card h2 { margin: 0 0 8px; font-family: Unbounded, Manrope, sans-serif; font-size: 20px; }
+    .lock-card p { margin: 0 0 16px; color: var(--muted); }
+    .lock-card .btn { width: 100%; }
+
+    .board-tools-home { display: contents; }
+
+    .day-fold {
+      flex: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 34px;
+      margin: 0;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: inset 0 0 0 1.5px rgba(246, 241, 231, 0.28);
+      color: var(--cream);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+    .day-fold:focus-visible {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .day-fold[aria-pressed="true"] {
+      background: rgba(239, 77, 18, 0.28);
+      box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.55);
+    }
+    .day-fold-label {
+      display: inline-grid;
+      justify-items: center;
+    }
+    .day-fold-label > * {
+      grid-area: 1 / 1;
+    }
+    .day-fold-label > [data-fold-size] {
+      visibility: hidden;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .sheet.compact-days .day-price,
+    .sheet.compact-days .day-note,
+    .sheet.compact-days .count-block {
+      display: none;
+    }
+
+    .find {
+      display: block;
+      flex: 1 1 auto;
+      min-width: 0;
+      width: auto;
+      height: 44px;
+      border: 1px solid rgba(246, 241, 231, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      border-radius: 999px;
+      padding: 0 14px 0 16px;
+      font: inherit;
+    }
+
+    .find::placeholder { color: rgba(246, 241, 231, 0.5); }
+    .find::-webkit-search-decoration { display: none; }
+    .find::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+      background:
+        linear-gradient(45deg, transparent 42%, rgba(246, 241, 231, 0.72) 42% 58%, transparent 58%),
+        linear-gradient(-45deg, transparent 42%, rgba(246, 241, 231, 0.72) 42% 58%, transparent 58%),
+        rgba(246, 241, 231, 0.14);
+      border-radius: 50%;
+    }
+    .find::-webkit-search-cancel-button:hover {
+      background:
+        linear-gradient(45deg, transparent 42%, var(--cream) 42% 58%, transparent 58%),
+        linear-gradient(-45deg, transparent 42%, var(--cream) 42% 58%, transparent 58%),
+        rgba(239, 77, 18, 0.35);
+    }
+
+    #board {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin: 0;
+    }
+
+    .table-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: max-content;
+      max-width: 100%;
+      max-height: 100%;
+      min-height: 0;
+      border-radius: 18px;
+      overflow: hidden;
+      background: var(--paper);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+    }
+
+    .table-wrap {
+      width: max-content;
+      max-width: 100%;
+      min-height: 0;
+      overflow: auto;
+      background: var(--paper);
+      scrollbar-width: none;
+      scroll-snap-type: both mandatory;
+      scroll-padding-left: var(--snap-left, 168px);
+      scroll-padding-top: var(--snap-top, 0px);
+    }
+    .table-card.fit .table-wrap {
+      scroll-snap-type: y mandatory;
+    }
+    tbody th.player,
+    tbody td.cell {
+      scroll-snap-align: start;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+      width: 0;
+      height: 0;
+      display: none;
+    }
+
+    .table-card::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 5;
+      width: 32px;
+      background: linear-gradient(to right, rgba(16, 36, 28, 0), rgba(16, 36, 28, 0.22));
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .table-card.more-right::after { opacity: 1; }
+    .table-card.scrolled thead th:first-child,
+    .table-card.scrolled tbody th { box-shadow: 8px 0 10px -8px rgba(0, 0, 0, 0.35); }
+
+    .table-card.fit,
+    .table-card.fit .table-wrap,
+    .table-card.fit table { width: 100%; }
+    .table-card.fit table { table-layout: fixed; }
+    .table-card.fit thead th:first-child,
+    .table-card.fit tbody th,
+    .table-card.fit .day,
+    .table-card.fit .cell { min-width: 0; max-width: none; width: auto; }
+    .table-card.fit th.day .day-top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px 6px;
+    }
+    .table-card.fit .day-tools { display: contents; }
+    .table-card.fit .pill {
+      grid-column: 1 / -1;
+      justify-self: start;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .table-card.fit .more {
+      grid-column: 2;
+      grid-row: 1;
+      margin: -4px -2px -4px 0;
+    }
+
+    .pager {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 12px;
+      color: var(--cream);
+    }
+
+    .pager-btn {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid rgba(246, 241, 231, 0.18);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--cream);
+      font: inherit;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .pager-btn:disabled { opacity: 0.3; cursor: default; }
+
+    .pager-label {
+      flex: 1 1 auto;
+      min-width: 0;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .pager-label b { display: block; font-size: 15px; }
+    .pager-label span { color: rgba(246, 241, 231, 0.6); font-size: 13px; }
+
+    .pager-near {
+      border: 0;
+      padding: 0;
+      background: none;
+      color: var(--cream);
+      font: inherit;
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    table {
+      width: max-content;
+      border-collapse: separate;
+      border-spacing: 0;
+      color: var(--ink);
+    }
+
+    caption {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+      padding: 0;
+      background: var(--paper);
+      vertical-align: middle;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: #17352a;
+      color: var(--cream);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    thead th:first-child,
+    tbody th {
+      position: sticky;
+      left: 0;
+      z-index: 2;
+      min-width: 168px;
+      max-width: 230px;
+    }
+
+    thead th:first-child {
+      z-index: 4;
+      background: #12281f;
+      border-top-left-radius: 17px;
+    }
+
+    thead th:last-child,
+    tbody td:last-child { border-right: 0; }
+
+    tbody tr:nth-child(even) th,
+    tbody tr:nth-child(even) td { background: var(--paper-2); }
+
+    tbody tr.tint.yellow > th, tbody tr.tint.yellow > td { background: #f6e7a8; }
+    tbody tr.tint.green > th, tbody tr.tint.green > td { background: #cfe8c4; }
+    tbody tr.tint.blue > th, tbody tr.tint.blue > td { background: #c9dff5; }
+    tbody tr.tint.pink > th, tbody tr.tint.pink > td { background: #f6d0dc; }
+    tbody tr.tint.orange > th, tbody tr.tint.orange > td { background: #f8d7c0; }
+    tbody tr.tint.lilac > th, tbody tr.tint.lilac > td { background: #e3d4f4; }
+
+    .who, .player {
+      padding: 12px 14px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .who {
+      padding: 0;
+      height: 1px;
+      color: var(--cream);
+      vertical-align: top;
+    }
+    .who-card {
+      gap: 8px;
+    }
+    .who .day-fold {
+      width: 100%;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .who .find {
+      flex: none;
+      width: 100%;
+      height: 34px;
+      padding: 0 10px 0 12px;
+      border-color: rgba(246, 241, 231, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--cream);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .who .find::placeholder {
+      color: rgba(246, 241, 231, 0.48);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .player {
+      padding: 4px 14px;
+      font-weight: 800;
+      font-size: 16px;
+      line-height: 20px;
+      overflow-wrap: anywhere;
+    }
+
+    .day { min-width: 176px; height: 1px; padding: 0; }
+
+    .day-card {
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      height: 100%;
+      padding: 12px 12px 10px;
+    }
+
+    .day-top, .day-meta {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wd {
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+
+    .day-date { margin-top: 4px; font-weight: 800; }
+
+    .day-time, .day-place {
+      color: rgba(246, 241, 231, 0.76);
+      font-size: 14px;
+    }
+
+    .day-place { display: block; margin-top: 2px; font-weight: 800; color: white; }
+    .day-place a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+    .day-price { margin-top: 2px; color: rgba(246, 241, 231, 0.76); font-size: 14px; font-weight: 700; }
+
+    .day-note {
+      margin-top: 4px;
+      color: rgba(246, 241, 231, 0.76);
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      overflow: hidden;
+    }
+
+    .count-block { margin-top: auto; padding-top: 10px; }
+
+    .day-tools { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; min-width: 0; }
+    .player-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      align-items: flex-start;
+      min-width: 0;
+    }
+    .player-edit {
+      display: block;
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-weight: inherit;
+      text-align: left;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+      transition: color 0.15s ease;
+    }
+    .pass-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+    }
+    .pass-tag {
+      display: inline-block;
+      padding: 0 5px;
+      border-radius: 6px;
+      background: rgba(239, 77, 18, 0.16);
+      color: #b33a0e;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 18px;
+    }
+    tbody tr.tint .pass-tag {
+      background: rgba(23, 36, 28, 0.12);
+      color: #17241c;
+    }
+    .more {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin: -4px -6px -4px 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: 0;
+      opacity: 0.55;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
+    }
+    .more:focus-visible { opacity: 1; background: rgba(127, 127, 127, 0.18); }
+    .edit-flash { box-shadow: inset 0 0 0 3px var(--orange) !important; }
+
+    .teams-btn {
+      width: 100%;
+      height: 30px;
+      margin-top: 8px;
+      border: 1px solid rgba(246, 241, 231, 0.25);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--cream);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .teams-sub { margin: 0 0 12px; color: var(--muted); font-weight: 700; }
+    .teams-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 14px;
+    }
+    .team-sizes {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      min-width: 0;
+    }
+    .team-sizes .tab {
+      background: rgba(23, 36, 28, 0.06);
+      box-shadow: inset 0 0 0 1.5px rgba(23, 36, 28, 0.16);
+      color: var(--ink);
+    }
+    .team-sizes .tab.on { background: var(--orange); box-shadow: none; color: white; }
+    .teams-tool {
+      appearance: none;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(23, 36, 28, 0.08);
+      box-shadow: inset 0 0 0 1.5px rgba(23, 36, 28, 0.18);
+      color: var(--ink);
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .teams-tool svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+    .teams-tool:focus-visible {
+      background: rgba(239, 77, 18, 0.14);
+      box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.45);
+      color: var(--orange);
+    }
+    .teams-tool:disabled { opacity: 0.45; cursor: not-allowed; }
+    .shuffle-btn.shaking {
+      animation: shuffle-shake 0.55s ease;
+    }
+    .teams-list.shuffling .chip {
+      animation: chip-jiggle 0.55s ease;
+    }
+    @keyframes shuffle-shake {
+      0%, 100% { transform: rotate(0deg); }
+      18% { transform: rotate(-22deg); }
+      36% { transform: rotate(18deg); }
+      54% { transform: rotate(-14deg); }
+      72% { transform: rotate(10deg); }
+      88% { transform: rotate(-5deg); }
+    }
+    @keyframes chip-jiggle {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-3px) rotate(-1deg); }
+      40% { transform: translateX(3px) rotate(1deg); }
+      60% { transform: translateX(-2px); }
+      80% { transform: translateX(2px); }
+    }
+    dialog#teams {
+      width: min(760px, calc(100vw - 20px));
+      height: min(760px, calc(100dvh - 20px));
+      max-height: min(760px, calc(100dvh - 20px));
+      overflow: hidden;
+    }
+    dialog#teams[open] {
+      display: flex;
+      flex-direction: column;
+    }
+    dialog#teams > .admin {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .teams-card {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      overflow: hidden;
+    }
+    .teams-card-view {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow: auto;
+    }
+    .teams-card img {
+      display: block;
+      width: min(100%, 420px);
+      margin: 0 auto;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(23, 36, 28, 0.12);
+    }
+    .teams-card-actions {
+      display: flex;
+      gap: 8px;
+      flex: none;
+    }
+    .teams-card-actions .btn,
+    .teams-card-actions .header-btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+    .teams-list {
+      flex: 1 1 0;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 10px;
+      align-content: start;
+      overflow: auto;
+      scrollbar-gutter: stable;
+    }
+    .team.bench {
+      grid-column: 1 / -1;
+      background: transparent;
+      border: 2px dashed rgba(23, 36, 28, 0.2);
+      padding: 8px 10px 10px;
+    }
+    .bench-empty { align-self: center; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .team {
+      padding: 10px 12px 12px;
+      border-radius: 14px;
+      background: rgba(23, 36, 28, 0.05);
+      border-left: 5px solid var(--team, var(--orange));
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .team.over, .teams-list.picking .team:not(.full):hover { background: rgba(239, 77, 18, 0.1); box-shadow: inset 0 0 0 2px var(--orange); }
+    .team.blocked { background: rgba(138, 28, 18, 0.08); box-shadow: inset 0 0 0 2px var(--bad); }
+    .chip.swap { box-shadow: inset 0 0 0 2.5px var(--orange); background: #fde3d6; }
+    .chip.flash-move {
+      box-shadow: 0 0 0 2.5px #24520f, 0 0 0 6px rgba(36, 82, 15, 0.22);
+      animation: chip-flash 1.2s ease;
+    }
+    .team.flash-move {
+      box-shadow: inset 0 0 0 2.5px #24520f;
+      background: rgba(36, 82, 15, 0.12);
+      animation: team-flash 1.2s ease;
+    }
+    .team.bench.flash-move {
+      border-color: #24520f;
+      background: rgba(36, 82, 15, 0.1);
+    }
+    @keyframes chip-flash {
+      0% { box-shadow: 0 0 0 3px #24520f, 0 0 0 8px rgba(36, 82, 15, 0.35); }
+      100% { box-shadow: 0 0 0 2.5px #24520f, 0 0 0 0 rgba(36, 82, 15, 0); }
+    }
+    @keyframes team-flash {
+      0% { box-shadow: inset 0 0 0 3px #24520f; background: rgba(36, 82, 15, 0.18); }
+      100% { box-shadow: inset 0 0 0 2.5px #24520f; background: rgba(36, 82, 15, 0.12); }
+    }
+    .teams-list.picking .team { cursor: pointer; }
+    .team-head {
+      display: flex;
+      justify-content: space-between;
+      margin: 0 0 8px;
+      font-weight: 800;
+    }
+    .team-chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 36px; }
+    .team { min-width: 0; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 36px;
+      padding: 6px 12px;
+      line-height: 1.2;
+      overflow-wrap: anywhere;
+      border: 0;
+      border-radius: 18px;
+      background: white;
+      color: var(--ink);
+      box-shadow: inset 0 0 0 1.5px var(--line);
+      font: inherit;
+      font-weight: 800;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .chip.movable { cursor: grab; touch-action: none; }
+    .chip.picked { box-shadow: inset 0 0 0 2.5px var(--orange); }
+    .chip.lifted { opacity: 0.35; }
+    .chip.ghost {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      cursor: grabbing;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25), inset 0 0 0 2.5px var(--orange);
+      transform: translate(-50%, -50%) rotate(-3deg);
+    }
+    .chip.yellow { background: #f6e7a8; }
+    .chip.green { background: #cfe8c4; }
+    .chip.blue { background: #c9dff5; }
+    .chip.pink { background: #f6d0dc; }
+    .chip.orange { background: #f8d7c0; }
+    .chip.lilac { background: #e3d4f4; }
+    .teams-empty { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+    .queue {
+      flex: 1 1 0;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      margin-top: 0;
+    }
+    .queue-head {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      margin-top: 12px;
+      font-weight: 800;
+    }
+    .queue-timebox { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .queue-field { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 700; }
+    .queue-field[hidden] { display: none; }
+    .queue-step {
+      width: 128px;
+      height: 36px;
+      grid-template-columns: 32px minmax(0, 1fr) 32px;
+    }
+    .queue-step .step { font-size: 18px; }
+    .queue-step input[type="number"] {
+      height: 36px;
+      padding: 0;
+      text-align: center;
+    }
+    .queue-mins { color: var(--muted); font-size: 13px; white-space: nowrap; }
+    .queue-list {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: safe center;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      overflow: auto;
+      min-height: 0;
+    }
+    .queue-list li {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 4px 0;
+      font-weight: 800;
+    }
+    .queue-list li.queue-empty { display: block; color: var(--muted); font-weight: 700; }
+    .queue-wave { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+    .queue-hoop { width: 12px; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .queue-team { font-weight: 800; }
+    .queue-time { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .queue-vs { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .queue-vs b { font-weight: 800; }
+    .queue-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+
+    .count {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: 0.35em;
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: 22px;
+    }
+
+    .count-main > span,
+    .count-min {
+      color: rgba(246, 241, 231, 0.55);
+      font-size: 14px;
+    }
+    .count-min { white-space: nowrap; }
+
+    .pill {
+      display: inline-flex;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .pill.ok { background: #d9f99d; color: var(--good); }
+    .pill.short { background: #ffe0b8; color: #8a3d08; }
+    .pill.full { background: #ffd2c8; color: var(--bad); }
+    .pill.reserve { background: #f5c400; color: #2a1006; }
+
+    .cell { width: 176px; text-align: center; }
+
+    .mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      margin: 4px;
+      padding: 0;
+      border-radius: 5px;
+      border: 1.5px solid rgba(23, 36, 28, 0.22);
+      background: transparent;
+      color: white;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .mark[aria-pressed="true"] {
+      background: var(--orange);
+      border-color: var(--orange);
+    }
+
+    .mark.reserve {
+      background: #f5c400;
+      border-color: #e2b000;
+      color: #2a1006;
+    }
+
+    .mark[aria-disabled="true"] { opacity: 0.35; cursor: not-allowed; }
+    .marks-locked .mark { pointer-events: none; }
+
+    .score {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .score-stage {
+      position: absolute;
+      left: 50%;
+      bottom: 14vh;
+      width: 0;
+      height: 0;
+    }
+    .rim {
+      position: absolute;
+      z-index: 30;
+      width: 168px;
+      height: 42px;
+      left: -84px;
+      top: -21px;
+      border: 9px solid #f25a22;
+      border-bottom-color: #9a2a08;
+      border-radius: 50%;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.22);
+      transform-origin: center;
+    }
+    .score.make .rim {
+      z-index: 70;
+      animation: hoop-stretch 0.5s 0.62s ease-out both;
+    }
+    .score.miss .rim { animation: rim-clang 0.4s 0.5s ease-out both; }
+    .net {
+      position: absolute;
+      z-index: 55;
+      width: 168px;
+      height: 124px;
+      left: -84px;
+      top: 0;
+      overflow: visible;
+      transform-origin: top center;
+    }
+    @keyframes rim-clang {
+      0% { transform: rotate(0deg) scaleX(1); }
+      40% { transform: rotate(8deg) scaleX(1.06); }
+      100% { transform: rotate(0deg) scaleX(1); }
+    }
+    @keyframes hoop-stretch {
+      0% { transform: scaleX(1); }
+      40% { transform: scaleX(1.16); }
+      100% { transform: scaleX(1); }
+    }
+    .score.make .net { animation: net-sway 0.5s 0.62s ease-out both; }
+    @keyframes net-sway {
+      0% { transform: scaleX(1); }
+      40% { transform: scaleX(1.16); }
+      100% { transform: scaleX(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .score { display: none; }
+      .chip.flash-move, .team.flash-move { animation: none; }
+      .shuffle-btn.shaking, .teams-list.shuffling .chip { animation: none; }
+      .ball-dock.reveal-logout .logout-rail,
+      .ball-dock.logout-confirm .logout-rail { animation: none; opacity: 1; transform: scale(1); }
+      .ball-dock.hint-enter .ball-btn,
+      .ball-dock.hint-exit .ball-btn,
+      .ball-dock.hint-away .ball-btn {
+        position: relative;
+        left: auto;
+        top: auto;
+        width: 100%;
+        height: 100%;
+        opacity: 1;
+      }
+      .ball-btn { transition: none; }
+      .table-wrap { scroll-snap-type: none; }
+    }
+
+    .empty {
+      margin: 8px auto 0;
+      max-width: 560px;
+      padding: 28px 22px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .empty h2 {
+      margin: 0 0 8px;
+      font-family: Unbounded, Manrope, sans-serif;
+      font-size: 28px;
+    }
+
+    .empty p { margin: 0 0 16px; color: rgba(246, 241, 231, 0.78); }
+
+    button, input, select { font: inherit; }
+
+    .btn, .header-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 44px;
+      border: 0;
+      border-radius: 999px;
+      padding: 0 16px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn { background: var(--orange); color: white; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn.ghost, .header-btn {
+      background: transparent;
+      color: var(--cream);
+      box-shadow: inset 0 0 0 1.5px rgba(246, 241, 231, 0.35);
+    }
+
+    dialog.sheet { width: min(420px, calc(100vw - 20px)); margin: auto; }
+
+    dialog {
+      width: min(640px, calc(100vw - 20px));
+      max-height: min(760px, calc(100vh - 20px));
+      margin: auto;
+      padding: 0;
+      border: 0;
+      border-radius: 20px;
+      color: var(--ink);
+      background: var(--paper);
+      overflow: auto;
+    }
+
+    dialog::-webkit-scrollbar { width: 10px; height: 10px; }
+    dialog::-webkit-scrollbar-track:vertical {
+      margin-top: 20px;
+      margin-bottom: 20px;
+      background: rgba(23, 36, 28, 0.08);
+    }
+    dialog::-webkit-scrollbar-thumb {
+      background: rgba(23, 36, 28, 0.45);
+      border-radius: 999px;
+    }
+
+    dialog::backdrop { background: rgba(8, 14, 11, 0.72); }
+
+    .admin { padding: 18px 18px 22px; }
+
+    .admin-head, .row, .game-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row { align-items: end; }
+
+    .admin-head { justify-content: space-between; margin-bottom: 8px; }
+    .admin h2, .admin h3 { font-family: Unbounded, Manrope, sans-serif; margin: 0; }
+    .admin h3 { font-size: 18px; }
+
+    .panel-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      min-width: 0;
+    }
+    .admin-head .panel-title { margin: 0; flex: 1 1 auto; }
+    .info-btn {
+      appearance: none;
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgba(23, 36, 28, 0.08);
+      box-shadow: inset 0 0 0 1.5px rgba(23, 36, 28, 0.18);
+      color: var(--ink);
+      font: italic 800 15px/1 Unbounded, Manrope, sans-serif;
+      cursor: pointer;
+      transition: background 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+    }
+    .info-btn:focus-visible {
+      background: rgba(239, 77, 18, 0.14);
+      box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.45);
+      color: var(--orange);
+    }
+    .info-btn[aria-expanded="true"] {
+      background: var(--orange);
+      box-shadow: none;
+      color: white;
+    }
+    .panel-help {
+      margin: -2px 0 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(23, 36, 28, 0.05);
+      color: var(--muted);
+      font-weight: 700;
+      line-height: 1.35;
+    }
+    .panel-help[hidden] { display: none !important; }
+
+    .admin-nav {
+      flex: none;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 0 0 12px;
+    }
+    .tab {
+      min-width: 0;
+      height: 40px;
+      padding: 0 10px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 0;
+      border-radius: 999px;
+      background: rgba(246, 241, 231, 0.08);
+      box-shadow: inset 0 0 0 1px rgba(246, 241, 231, 0.14);
+      color: var(--cream);
+      font: inherit;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .tab.on { background: var(--orange); box-shadow: none; color: white; }
+
+    .wrap > .sheet.is-admin { min-width: min(760px, 100%); }
+    .admin-main > * { max-width: 760px; margin-inline: auto; }
+    .sheet.admin-view #board { display: none; }
+    .admin-main {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      overflow: auto;
+      scrollbar-gutter: stable;
+      border-radius: 20px;
+      color: var(--ink);
+      background: var(--paper);
+    }
+    .tab-panels > section[hidden] { display: none !important; }
+    .admin p { color: var(--muted); margin: 0 0 14px; }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 6px;
+      max-height: min(480px, 60vh);
+      overflow: auto;
+    }
+    .log-row {
+      display: grid;
+      gap: 4px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(23, 36, 28, 0.04);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .log-row .head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .log-row .action { flex: 1 1 12rem; min-width: 0; }
+    .log-row .status { flex: 0 0 auto; }
+    .log-row .meta { color: var(--muted); font-size: 12px; }
+    .log-row .ip { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .log-row .bad { color: var(--bad); }
+    .log-row .who-admin { color: var(--orange); }
+    .log-row .who-member { color: var(--good); }
+
+    .admin .btn.ghost, .admin .header-btn { color: var(--ink); box-shadow: inset 0 0 0 1.5px rgba(23, 36, 28, 0.2); }
+    .btn.danger {
+      background: transparent;
+      color: var(--bad);
+      box-shadow: inset 0 0 0 1.5px rgba(138, 28, 18, 0.35);
+      min-width: 7.25rem;
+      box-sizing: border-box;
+    }
+
+    form.stack, .grid { display: grid; gap: 10px; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .wide { grid-column: 1 / -1; }
+
+    label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 800; }
+    .grid > div:not(.pair):not(.actions) {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    input:not([type]), input[type="text"], input[type="password"], input[type="date"], input[type="time"], input[type="number"], input[type="url"], select {
+      width: 100%;
+      height: 44px;
+      border: 1px solid rgba(23, 36, 28, 0.16);
+      background: white;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 0 12px;
+      font-size: 16px;
+    }
+    select {
+      appearance: none;
+      padding-right: 42px;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317241c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 18px;
+      cursor: pointer;
+    }
+    select:invalid { color: var(--muted); }
+    select option { color: var(--ink); }
+    input[type="number"] {
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      appearance: none;
+      margin: 0;
+    }
+    .stepper {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      align-items: stretch;
+      height: 44px;
+      border: 1px solid rgba(23, 36, 28, 0.16);
+      border-radius: 12px;
+      background: white;
+      overflow: hidden;
+    }
+    .stepper input {
+      height: 100%;
+      border: 0;
+      border-radius: 0;
+      text-align: center;
+      padding: 0 4px;
+    }
+    .stepper input:focus { outline: none; background: #fff8f4; }
+    .step {
+      appearance: none;
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: rgba(23, 36, 28, 0.04);
+      color: var(--ink);
+      font: inherit;
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .step:focus { outline: none; }
+    .step:focus-visible { outline: 2px solid var(--orange); outline-offset: -2px; }
+    .step.pressed { background: rgba(239, 77, 18, 0.2); color: var(--orange); }
+
+    .secret { position: relative; display: block; }
+    .secret input { padding-right: 48px; }
+    .reveal {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      background: none;
+      color: var(--muted);
+      cursor: pointer;
+      border-radius: 12px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .reveal[aria-pressed="true"] { color: var(--ink); }
+    .reveal:focus-visible { outline: 2px solid var(--orange); outline-offset: -4px; }
+    .reveal svg { width: 22px; height: 22px; }
+    .reveal .slash { display: none; }
+    .reveal[aria-pressed="true"] .slash { display: inline; }
+
+    .login { display: flex; flex-direction: column; gap: 10px; width: min(100%, 360px); }
+    dialog > .login { width: 100%; }
+    .login > .btn {
+      align-self: flex-end;
+      width: auto;
+      min-width: min(100%, 168px);
+    }
+    .error { min-height: 1.2em; margin: 0; color: var(--bad); font-weight: 800; }
+    .admin .error { color: var(--bad); }
+    .note { margin: 10px 0 0; color: var(--muted); font-weight: 700; }
+
+    .player-list, .game-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+
+    .saved { margin-top: 14px; }
+    .saved summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(23, 36, 28, 0.04);
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+    .saved summary::-webkit-details-marker { display: none; }
+    .saved summary::after { content: "Показать"; color: var(--muted); font-size: 13px; }
+    .saved[open] summary::after { content: "Скрыть"; }
+    .saved .player-list,
+    .saved .game-list { margin: 8px 0 0; padding: 0; }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      width: 100%;
+    }
+    .actions .btn {
+      width: auto;
+      min-width: min(100%, 168px);
+    }
+
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      width: 100%;
+    }
+    .pair > .btn { width: 100%; }
+
+    .player-row, .game-card {
+      display: grid;
+      gap: 8px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(23, 36, 28, 0.04);
+    }
+    .saved-flash { background: #e7f6df; box-shadow: inset 0 0 0 2px #24520f; }
+    .saved-flash .btn.save { background: #24520f; }
+    .player-row {
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      grid-template-areas:
+        "move name actions"
+        "move meta actions";
+      align-items: start;
+    }
+    .player-row > .player-move { grid-area: move; }
+    .player-row > form { grid-area: name; min-width: 0; align-self: start; }
+    .player-row > .player-meta { grid-area: meta; }
+    .player-row > .pair {
+      grid-area: actions;
+      align-self: start;
+      grid-template-columns: 1fr;
+      width: 7.25rem;
+      min-width: 7.25rem;
+    }
+    .player-row > .pair > .btn {
+      width: 100%;
+      min-width: 0;
+      padding-left: 10px;
+      padding-right: 10px;
+    }
+    .player-move {
+      display: grid;
+      gap: 8px;
+      align-content: start;
+    }
+    .player-row.yellow { background: #f6e7a8; }
+    .player-row.green { background: #cfe8c4; }
+    .player-row.blue { background: #c9dff5; }
+    .player-row.pink { background: #f6d0dc; }
+    .player-row.orange { background: #f8d7c0; }
+    .player-row.lilac { background: #e3d4f4; }
+    .player-row.saved-flash { background: #e7f6df; box-shadow: inset 0 0 0 2px #24520f; }
+
+    .add-player {
+      display: grid;
+      gap: 8px;
+    }
+    .add-player-main {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .add-player-main > input { flex: 1 1 auto; min-width: 0; }
+
+    .player-meta {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+    }
+    .swatches,
+    .pass-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .swatch {
+      width: 28px;
+      height: 28px;
+      flex: none;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      box-shadow: inset 0 0 0 1px rgba(23, 36, 28, 0.25);
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .swatch.on { box-shadow: 0 0 0 2px var(--ink); }
+    .swatch.clear {
+      background:
+        linear-gradient(135deg, transparent 45%, #8a1c12 45% 55%, transparent 55%),
+        white;
+    }
+    .swatch.yellow { background: #f6e7a8; }
+    .swatch.green { background: #cfe8c4; }
+    .swatch.blue { background: #c9dff5; }
+    .swatch.pink { background: #f6d0dc; }
+    .swatch.orange { background: #f8d7c0; }
+    .swatch.lilac { background: #e3d4f4; }
+
+    .pass-chip {
+      height: 28px;
+      flex: none;
+      padding: 0 8px;
+      border: 1px solid rgba(23, 36, 28, 0.16);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .pass-chip.on {
+      background: var(--orange);
+      border-color: var(--orange);
+      color: white;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      padding: 0;
+      border-radius: 12px;
+      border: 1px solid rgba(23, 36, 28, 0.16);
+      background: white;
+      cursor: pointer;
+      font-weight: 800;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+    }
+    .icon-btn:disabled { opacity: 0.35; cursor: default; }
+    .ball-btn .ball { transition: filter 0.15s ease; }
+
+    .bug-btn {
+      --bug-r: 56px;
+      appearance: none;
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      z-index: 90;
+      display: block;
+      width: var(--bug-r);
+      height: var(--bug-r);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 100% 0 0 0;
+      overflow: hidden;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      filter: drop-shadow(-2px -2px 5px rgba(42, 16, 6, 0.28));
+      transition: filter 0.15s ease;
+    }
+    .bug-btn[hidden] { display: none !important; }
+    .bug-btn svg {
+      position: absolute;
+      right: calc(var(--bug-r) * -32 / 30);
+      bottom: calc(var(--bug-r) * -32 / 30);
+      width: calc(var(--bug-r) * 64 / 30);
+      height: calc(var(--bug-r) * 64 / 30);
+      display: block;
+      pointer-events: none;
+    }
+    .feedback-form {
+      display: grid;
+      gap: 12px;
+    }
+    .feedback-form textarea {
+      width: 100%;
+      min-height: 120px;
+      resize: vertical;
+      border: 1px solid rgba(23, 36, 28, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      background: white;
+      color: var(--ink);
+      font: inherit;
+      font-size: 16px;
+      line-height: 1.35;
+    }
+    .feedback-form .actions { margin: 0; }
+    .log-fold {
+      margin: 0 0 14px;
+    }
+    .log-fold > summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      background: rgba(23, 36, 28, 0.04);
+      font-weight: 800;
+      cursor: pointer;
+      list-style: none;
+    }
+    .log-fold > summary::-webkit-details-marker { display: none; }
+    .log-fold > summary::after { content: "Показать"; color: var(--muted); font-size: 13px; }
+    .log-fold[open] > summary::after { content: "Скрыть"; }
+    .log-feedback {
+      list-style: none;
+      margin: 8px 0 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .log-feedback-item {
+      display: grid;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(239, 77, 18, 0.08);
+      box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.22);
+    }
+    .log-feedback-item .msg {
+      margin: 0;
+      color: var(--ink);
+      font-weight: 800;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    .log-feedback-item .meta {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .log-feedback-item .pair {
+      width: auto;
+      justify-self: end;
+      grid-template-columns: 1fr;
+    }
+    .log-feedback-item .btn.danger {
+      height: 36px;
+      min-width: 7.25rem;
+      font-size: 14px;
+    }
+    .log-fold .log-list { margin-top: 8px; }
+
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom));
+      transform: translateX(-50%) translateY(12px);
+      max-width: min(420px, calc(100vw - 24px));
+      background: #17241c;
+      color: white;
+      border-radius: 999px;
+      padding: 12px 16px;
+      font-weight: 800;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 100;
+    }
+
+    #toast.bad { background: var(--bad); }
+    #toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    :focus-visible { outline: 3px solid #ffb089; outline-offset: 2px; }
+
+    @supports (height: 100dvh) {
+      .wrap { height: 100dvh; }
+    }
+
+    /* Телефон/планшет лёжа: только таблица и ближайший день */
+    body.land-board header,
+    body.land-board .admin-nav,
+    body.land-board .bug-btn,
+    body.land-board .pager,
+    body.land-board .day-fold {
+      display: none !important;
+    }
+    body.land-board .wrap {
+      padding:
+        max(2px, env(safe-area-inset-top))
+        max(4px, env(safe-area-inset-right))
+        max(2px, env(safe-area-inset-bottom))
+        max(4px, env(safe-area-inset-left));
+    }
+    body.land-board .wrap > .sheet {
+      width: 100%;
+      max-width: none;
+      min-width: 0;
+      height: 100%;
+      margin: 0;
+    }
+    body.land-board #board {
+      margin: 0;
+    }
+    body.land-board .table-card {
+      width: 100%;
+      max-width: none;
+      border-radius: 12px;
+      box-shadow: none;
+    }
+    body.land-board .day-price,
+    body.land-board .day-note,
+    body.land-board .count-block,
+    body.land-board .more,
+    body.land-board .teams-btn {
+      display: none;
+    }
+    body.land-board .player-edit {
+      pointer-events: none;
+      cursor: default;
+    }
+    body.land-board .who .find {
+      height: 30px;
+      font-size: 13px;
+    }
+    body.land-board .player {
+      font-size: 15px;
+      line-height: 18px;
+    }
+    body.land-board .mark {
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
+    }
+    .land-pages { display: none; }
+    body.land-board .day-card:has(.land-pages) { padding-right: 156px; }
+    body.land-board .land-pages {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      gap: 8px;
+      margin: 0;
+    }
+    body.land-board .land-pages button {
+      appearance: none;
+      width: 68px;
+      height: 56px;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      color: var(--cream);
+      font: 800 32px/1 Unbounded, Manrope, sans-serif;
+      cursor: pointer;
+    }
+    body.land-board .land-pages button:disabled {
+      opacity: 0.3;
+      cursor: default;
+    }
+
+    @media (max-width: 640px) {
+      .wrap { padding: calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)); }
+      header { margin-bottom: 10px; }
+      .brand { gap: 10px; }
+      .ball-dock, .ball-btn, .ball, .ball-gap { width: 40px; height: 40px; }
+      .eyebrow { font-size: 11px; }
+      h1 { font-size: 30px; }
+      .logout-rail { font-size: 9px; }
+
+      .wrap > .sheet { width: 100%; }
+      .table-card { border-radius: 16px; }
+      thead th:first-child { border-top-left-radius: 15px; }
+
+      thead th:first-child,
+      tbody th { min-width: 112px; max-width: 132px; }
+      .who-card { gap: 6px; }
+      .who .day-fold { height: 32px; padding: 0 10px; font-size: 12px; }
+      .who .find { height: 32px; padding: 0 8px 0 10px; font-size: 13px; }
+      .player { padding: 4px 10px; font-size: 15px; line-height: 18px; }
+
+      .day, .cell { min-width: 132px; width: 132px; }
+      .day-card { padding: 10px 10px 8px; }
+      .day-top { gap: 4px; }
+      .wd { font-size: 15px; }
+      .pill { padding: 2px 6px; font-size: 11px; }
+      .day-date { margin-top: 2px; font-size: 14px; }
+      .day-time, .day-place { font-size: 13px; }
+      .day-note { font-size: 12px; }
+      .count { font-size: 18px; }
+      .count-main > span,
+      .count-min { font-size: 12px; }
+
+      .mark { width: 28px; height: 28px; margin: 8px; border-radius: 7px; font-size: 17px; }
+
+      .empty { padding: 22px 18px; }
+      .empty h2 { font-size: 22px; }
+
+      dialog,
+      dialog.sheet {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+        margin: auto 0 0;
+        border-radius: 20px 20px 0 0;
+      }
+      dialog#teams {
+        width: 100%;
+        height: calc(100dvh - 24px - env(safe-area-inset-top));
+        max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+      }
+      dialog#teams > .admin {
+        padding: 0 14px calc(18px + env(safe-area-inset-bottom));
+      }
+      .admin { padding: 0 14px calc(18px + env(safe-area-inset-bottom)); }
+      .admin-head {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        margin: 0 -14px 8px;
+        padding: 14px 14px 10px;
+        background: var(--paper);
+      }
+      .admin h2 { font-size: 22px; }
+      .login { width: 100%; }
+      .log-list { max-height: none; }
+      #toast { max-width: calc(100vw - 24px); text-align: center; }
+
+      .player-row {
+        grid-template-columns: 44px minmax(0, 1fr);
+        grid-template-areas:
+          "move name"
+          "move meta"
+          "actions actions";
+      }
+      .add-player-main { flex-wrap: wrap; }
+      .add-player-main > input { flex: 1 1 100%; }
+      .add-player-main > .btn {
+        width: auto;
+        min-width: min(100%, 168px);
+        margin-left: auto;
+      }
+      .admin-main { padding: 16px 14px calc(18px + env(safe-area-inset-bottom)); border-radius: 16px; }
+      .admin-nav { display: flex; gap: 6px; margin-bottom: 10px; }
+      .tab { flex: 1 1 0; min-width: max-content; height: 38px; padding: 0 clamp(6px, 2vw, 14px); font-size: clamp(13px, 3.7vw, 15px); }
+      .player-row .pair {
+        width: 7.25rem;
+        min-width: 7.25rem;
+        justify-self: end;
+      }
+      .pair,
+      .actions { width: 100%; }
+      .actions .btn {
+        width: auto;
+        min-width: min(100%, 168px);
+      }
+      .grid { grid-template-columns: 1fr; }
+      .wide { grid-column: auto; }
+      .wide.pair,
+      .wide.actions { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 350px) {
+      .admin-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+      .tab { grid-column: span 2; min-width: 0; }
+      .tab:nth-child(n + 4) { grid-column: span 3; }
+    }
+
+    @media (max-width: 360px) {
+      thead th:first-child,
+      tbody th { min-width: 96px; max-width: 112px; }
+      .day, .cell { min-width: 118px; width: 118px; }
+      .pill { font-size: 10px; }
+    }
+
+    @media (hover: hover) {
+      .btn:not(:disabled):not(.ghost):not(.danger):hover {
+        background: #f86128;
+      }
+      .btn.ghost:not(:disabled):hover,
+      .header-btn:hover {
+        background: rgba(246, 241, 231, 0.12);
+      }
+      .admin .btn.ghost:not(:disabled):hover,
+      .admin .header-btn:hover {
+        background: rgba(23, 36, 28, 0.08);
+      }
+      .btn.danger:not(:disabled):hover {
+        background: rgba(138, 28, 18, 0.1);
+      }
+      .saved-flash .btn.save:not(:disabled):hover {
+        background: #2f6a16;
+      }
+      .tab:not(.on):hover {
+        background: rgba(246, 241, 231, 0.16);
+      }
+      .tab.on:hover {
+        background: #f86128;
+      }
+      .team-sizes .tab:not(.on):hover {
+        background: rgba(239, 77, 18, 0.12);
+        color: var(--ink);
+      }
+      .team-sizes .tab.on:hover {
+        background: #f86128;
+      }
+      .pager-btn:not(:disabled):hover {
+        background: rgba(255, 255, 255, 0.14);
+        border-color: rgba(246, 241, 231, 0.35);
+      }
+      .pager-near:hover { color: #ffb089; }
+      .day-fold:hover, .day-fold:focus-visible {
+        background: rgba(255, 255, 255, 0.14);
+      }
+      .day-fold[aria-pressed="true"]:hover {
+        background: rgba(239, 77, 18, 0.38);
+      }
+      .info-btn:hover, .info-btn:focus-visible {
+        background: rgba(239, 77, 18, 0.14);
+        box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.45);
+        color: var(--orange);
+      }
+      .info-btn[aria-expanded="true"]:hover {
+        background: #f86128;
+        color: white;
+      }
+      .teams-tool:not(:disabled):hover,
+      .teams-tool:not(:disabled):focus-visible {
+        background: rgba(239, 77, 18, 0.14);
+        box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.45);
+        color: var(--orange);
+      }
+      .teams-btn:hover { background: rgba(255, 255, 255, 0.16); }
+      .more:hover, .more:focus-visible {
+        opacity: 1;
+        background: rgba(127, 127, 127, 0.18);
+      }
+      .icon-btn:not(:disabled):hover {
+        background: #fff8f4;
+        border-color: rgba(239, 77, 18, 0.45);
+        color: var(--orange);
+      }
+      .pass-chip:not(.on):hover {
+        background: #fff8f4;
+        border-color: rgba(239, 77, 18, 0.45);
+      }
+      .pass-chip.on:hover {
+        background: #f86128;
+        border-color: #f86128;
+      }
+      .swatch:hover { filter: brightness(0.96); box-shadow: 0 0 0 2px rgba(239, 77, 18, 0.45); }
+      .swatch.on:hover { box-shadow: 0 0 0 2px var(--ink); filter: none; }
+      .step:hover:not(:disabled):not(.pressed) {
+        background: rgba(239, 77, 18, 0.12);
+        color: var(--orange);
+      }
+      .reveal:hover { color: var(--ink); background: rgba(23, 36, 28, 0.06); }
+      .mark:not([aria-disabled="true"]):hover {
+        border-color: var(--orange);
+        background: rgba(239, 77, 18, 0.1);
+      }
+      .mark[aria-pressed="true"]:not([aria-disabled="true"]):hover {
+        background: #f86128;
+        border-color: #f86128;
+      }
+      .mark.reserve:not([aria-disabled="true"]):hover {
+        background: #ffd133;
+        border-color: #e2b000;
+      }
+      .chip.movable:hover {
+        box-shadow: inset 0 0 0 1.5px rgba(239, 77, 18, 0.4);
+      }
+      .chip.movable.picked:hover {
+        box-shadow: inset 0 0 0 2.5px var(--orange);
+      }
+      .ball-btn:hover .ball { filter: brightness(1.08); }
+      .player-edit:hover { color: var(--orange); }
+      .bug-btn:hover {
+        filter: brightness(1.08);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="ball-dock" id="ball-dock">
+          <span class="logout-rail" id="logout-rail" hidden aria-hidden="true">Выйти</span>
+          <button class="ball-btn" id="ball-btn" type="button" aria-label="Мяч" title="Мяч">
+            <svg class="ball" viewBox="0 0 64 64" aria-hidden="true">
+              <defs>
+                <radialGradient id="ball-skin" cx="34%" cy="30%" r="72%">
+                  <stop offset="0%" stop-color="#ff8a52"/>
+                  <stop offset="48%" stop-color="#ef4d12"/>
+                  <stop offset="100%" stop-color="#c2360c"/>
+                </radialGradient>
+                <clipPath id="ball-edge">
+                  <circle cx="32" cy="32" r="30"/>
+                </clipPath>
+              </defs>
+              <g clip-path="url(#ball-edge)">
+                <circle cx="32" cy="32" r="30" fill="url(#ball-skin)"/>
+                <path d="M32 0v64M0 32h64M5 15c9 11 17 15 27 15s18-4 27-15M5 49c9-11 17-15 27-15s18 4 27 15" fill="none" stroke="#2a1006" stroke-width="2.6" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </button>
+        </div>
+        <div>
+          <p class="eyebrow">Запись</p>
+          <h1>Го на баскет</h1>
+        </div>
+      </div>
+    </header>
+    <div class="sheet" id="sheet">
+      <nav class="admin-nav" id="admin-nav" role="tablist" aria-label="Разделы админа" hidden>
+        <button class="tab on" type="button" role="tab" data-tab="board" aria-selected="true">Запись</button>
+        <button class="tab" type="button" role="tab" data-tab="games" aria-selected="false">Дни</button>
+        <button class="tab" type="button" role="tab" data-tab="players" aria-selected="false">Участники</button>
+        <button class="tab" type="button" role="tab" data-tab="venues" aria-selected="false">Залы</button>
+        <button class="tab" type="button" role="tab" data-tab="logs" aria-selected="false">Журнал</button>
+      </nav>
+      <div class="board-tools-home" id="board-tools-home" hidden>
+        <button class="day-fold" id="day-fold" type="button" aria-pressed="false" aria-label="Скрыть детали дня" title="Скрыть детали дня" hidden>
+          <span class="day-fold-label">
+            <span data-fold-size aria-hidden="true">Подробно</span>
+            <span data-fold-label>Кратко</span>
+          </span>
+        </button>
+        <input class="find" id="find" type="search" placeholder="Поиск" autocomplete="off" aria-label="Найти участника">
+      </div>
+      <div id="board"></div>
+      <div class="lock" id="lock" hidden>
+        <div class="lock-card">
+          <h2>Только для своих</h2>
+          <p>Чтобы увидеть состав и записаться, введи пароль.</p>
+          <button class="btn" id="unlock" type="button">Ввести пароль</button>
+        </div>
+      </div>
+      <div class="admin admin-main" id="admin-panel" hidden>
+        <div class="tab-panels">
+        <section data-panel="games">
+        <div class="panel-title">
+          <h3>Игровые дни</h3>
+          <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-games" title="Справка" aria-label="Справка">i</button>
+        </div>
+        <p class="panel-help" id="help-games" hidden>Сначала добавь зал — потом его можно выбрать в игровом дне. Кольца — сколько площадок занято сразу: на каждом играют две команды. По умолчанию 2.</p>
+        <form id="add-game" class="grid">
+          <label>Дата
+            <input name="date" type="date" required>
+          </label>
+          <label>Начало
+            <input name="start" type="time" required>
+          </label>
+          <label>Конец
+            <input name="end" type="time">
+          </label>
+          <label>Стоимость, ₽
+            <input name="price" type="number" min="0" max="100000" step="1">
+          </label>
+          <div>
+            <label for="add-min">Минимум (чел.)</label>
+            <span class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Меньше">−</button>
+              <input id="add-min" name="min" type="number" min="1" max="100" step="1" inputmode="numeric">
+              <button class="step" type="button" data-step="1" aria-label="Больше">+</button>
+            </span>
+          </div>
+          <div>
+            <label for="add-max">Максимум (чел.)</label>
+            <span class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Меньше">−</button>
+              <input id="add-max" name="max" type="number" min="1" max="100" step="1" inputmode="numeric" required>
+              <button class="step" type="button" data-step="1" aria-label="Больше">+</button>
+            </span>
+          </div>
+          <label>Кольца
+            <select name="courts">
+              <option value="2" selected>2 кольца</option>
+              <option value="1">1 кольцо</option>
+            </select>
+          </label>
+          <label class="wide">Зал
+            <select name="venueId" required>
+              <option value="">Выбери зал</option>
+            </select>
+          </label>
+          <label class="wide">
+            <input name="comment" type="text" maxlength="80" placeholder="Комментарий" aria-label="Комментарий">
+          </label>
+          <div class="wide actions">
+            <button class="btn" type="submit">Создать день</button>
+          </div>
+        </form>
+        <details class="saved" id="game-saved" hidden>
+          <summary><span>Сохранённые дни · <b>0</b></span></summary>
+          <div class="game-list" id="game-list"></div>
+        </details>
+        </section>
+
+        <section data-panel="players" hidden inert>
+        <div class="panel-title">
+          <h3>Участники</h3>
+          <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-players" title="Справка" aria-label="Справка">i</button>
+        </div>
+        <p class="panel-help" id="help-players" hidden>Цвет строки виден только админу. Теги дней — абонемент на текущий месяц; в начале месяца проставь заново.</p>
+        <form id="add-player" class="add-player">
+          <div class="add-player-main">
+            <input name="name" type="text" maxlength="80" required placeholder="Имя" aria-label="Имя">
+            <button class="btn" type="submit">Добавить</button>
+          </div>
+          <div class="player-meta" data-add-meta>
+            <input type="hidden" name="color" value="">
+            <input type="hidden" name="passes" value="">
+            <div class="swatches" role="group" aria-label="Цвет нового участника" data-color-pick data-add-swatches></div>
+            <div class="pass-chips" role="group" aria-label="Дни абонемента нового участника" data-pass-pick data-add-passes></div>
+          </div>
+        </form>
+        <details class="saved" id="player-saved" hidden>
+          <summary><span>Сохранённые участники · <b>0</b></span></summary>
+          <ul class="player-list" id="player-list"></ul>
+        </details>
+        </section>
+
+        <section data-panel="venues" hidden inert>
+        <div class="panel-title">
+          <h3>Залы</h3>
+        </div>
+        <form id="add-venue" class="grid">
+          <label class="wide">
+            <input name="name" type="text" maxlength="80" required placeholder="Название" aria-label="Название">
+          </label>
+          <label class="wide">
+            <input name="mapUrl" type="url" maxlength="500" placeholder="Ссылка на Яндекс Карты" aria-label="Ссылка на Яндекс Карты">
+          </label>
+          <div class="wide actions">
+            <button class="btn" type="submit">Добавить зал</button>
+          </div>
+        </form>
+        <details class="saved" id="venue-saved" hidden>
+          <summary><span>Сохранённые залы · <b>0</b></span></summary>
+          <div class="game-list" id="venue-list"></div>
+        </details>
+        </section>
+
+        <section data-panel="logs" hidden inert>
+        <div class="panel-title">
+          <h3>Журнал</h3>
+          <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-logs" title="Справка" aria-label="Справка">i</button>
+        </div>
+        <p class="panel-help" id="help-logs" hidden>Сообщения о багах и последние запросы. Запросы старше 7 дней и сообщения старше 30 дней удаляются.</p>
+        <details class="saved log-fold" id="feedback-fold" open>
+          <summary><span>Сообщения · <b id="feedback-count">0</b></span></summary>
+          <ul class="log-feedback" id="feedback-list"></ul>
+        </details>
+        <details class="saved log-fold" id="logs-fold">
+          <summary><span>Запросы · <b id="logs-count">0</b></span></summary>
+          <ul class="log-list" id="log-list"></ul>
+        </details>
+        </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <dialog id="word" class="sheet">
+    <form class="admin login" id="word-form">
+      <div class="admin-head">
+        <div class="panel-title">
+          <h2>Вход</h2>
+          <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-word" title="Справка" aria-label="Справка">i</button>
+        </div>
+        <button class="header-btn" id="close-word" type="button">Закрыть</button>
+      </div>
+      <p class="panel-help" id="help-word" hidden>Его знают свои. Браузер запомнит, пока пароль не поменяют.</p>
+      <label>Пароль
+        <span class="secret">
+          <input id="word-input" type="password" name="word" autocomplete="current-password" required maxlength="80">
+          <button class="reveal" type="button" data-reveal aria-label="Показать пароль" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg>
+          </button>
+        </span>
+      </label>
+      <p class="error" id="word-error"></p>
+      <button class="btn" type="submit">Открыть</button>
+    </form>
+  </dialog>
+  <dialog id="teams" class="sheet">
+    <div class="admin">
+      <div class="admin-head">
+        <div class="panel-title">
+          <h2>Команды</h2>
+          <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-teams" title="Справка" aria-label="Справка">i</button>
+        </div>
+        <button class="header-btn" id="close-teams" type="button">Закрыть</button>
+      </div>
+      <p class="panel-help" id="help-teams" hidden>Перетащи игрока в другую команду или в «Замену» — или нажми на игрока, а потом на команду. Если команда заполнена, брось игрока на кого-то из неё — они поменяются местами. Кнопка «Очередь» показывает, кто с кем играет. На двух кольцах две пары выходят сразу. Соперники повторяются как можно реже. Одна игра по умолчанию 8 минут, перерыв 2. И то и другое можно поменять.</p>
+      <p class="teams-sub" id="teams-sub"></p>
+      <div class="teams-toolbar">
+        <div class="team-sizes">
+          <button class="tab on" type="button" data-size="3" aria-pressed="true">По 3</button>
+          <button class="tab" type="button" data-size="5" aria-pressed="false">По 5</button>
+          <button class="tab" type="button" data-view="queue" aria-pressed="false">Очередь</button>
+        </div>
+        <button class="teams-tool shuffle-btn" id="teams-shuffle" type="button" hidden title="Перемешать" aria-label="Перемешать">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="16 3 21 3 21 8"/>
+            <line x1="4" y1="20" x2="21" y2="3"/>
+            <polyline points="21 16 21 21 16 21"/>
+            <line x1="15" y1="15" x2="21" y2="21"/>
+            <line x1="4" y1="4" x2="9" y2="9"/>
+          </svg>
+        </button>
+        <button class="teams-tool" id="teams-card-open" type="button" hidden title="Картинка" aria-label="Картинка команд">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <circle cx="8.5" cy="10" r="1.4" fill="currentColor" stroke="none"/>
+            <path d="M3 16.5 8 12.2l3.2 2.6 2.6-2.2L21 17"/>
+          </svg>
+        </button>
+      </div>
+      <div class="teams-card" id="teams-card" hidden>
+        <div class="teams-card-view">
+          <img id="teams-card-img" alt="">
+        </div>
+        <div class="teams-card-actions">
+          <button class="btn" id="teams-share" type="button">Отправить</button>
+          <button class="header-btn" id="teams-card-back" type="button">К командам</button>
+        </div>
+      </div>
+      <div class="teams-list" id="teams-list"></div>
+      <div class="queue" id="teams-queue" hidden>
+        <ol class="queue-list" id="queue-list"></ol>
+        <div class="queue-head">
+          <div class="queue-timebox">
+            <div class="queue-field" id="queue-step" hidden>
+              <span>игра</span>
+              <div class="stepper queue-step">
+                <button class="step" type="button" data-step="-1" aria-label="Меньше минут">−</button>
+                <input id="slot-minutes" type="number" min="4" max="30" step="1" value="8" inputmode="numeric" aria-label="Минуты одной игры">
+                <button class="step" type="button" data-step="1" aria-label="Больше минут">+</button>
+              </div>
+            </div>
+            <div class="queue-field" id="break-step" hidden>
+              <span>перерыв</span>
+              <div class="stepper queue-step">
+                <button class="step" type="button" data-step="-1" aria-label="Короче перерыв">−</button>
+                <input id="break-minutes" type="number" min="0" max="15" step="1" value="2" inputmode="numeric" aria-label="Минуты перерыва">
+                <button class="step" type="button" data-step="1" aria-label="Длиннее перерыв">+</button>
+              </div>
+            </div>
+            <span id="queue-mins">по 8 мин, перерыв 2</span>
+          </div>
+        </div>
+      </div>
+      <p class="error" id="teams-error"></p>
+    </div>
+  </dialog>
+  <button class="bug-btn" id="bug-btn" type="button" title="Сообщить о баге" aria-label="Сообщить о баге" hidden>
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <defs>
+        <radialGradient id="bug-ball-skin" cx="34%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#ff8a52"/>
+          <stop offset="48%" stop-color="#ef4d12"/>
+          <stop offset="100%" stop-color="#c2360c"/>
+        </radialGradient>
+        <clipPath id="bug-ball-edge">
+          <circle cx="32" cy="32" r="30"/>
+        </clipPath>
+      </defs>
+      <g clip-path="url(#bug-ball-edge)">
+        <circle cx="32" cy="32" r="30" fill="url(#bug-ball-skin)"/>
+        <path d="M32 0v64M0 32h64M5 15c9 11 17 15 27 15s18-4 27-15M5 49c9-11 17-15 27-15s18 4 27 15" fill="none" stroke="#2a1006" stroke-width="2.6" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </button>
+  <dialog id="feedback" class="sheet">
+    <form class="admin feedback-form" id="feedback-form">
+      <div class="admin-head">
+        <h2>Сообщить о баге</h2>
+        <button class="header-btn" id="close-feedback" type="button">Закрыть</button>
+      </div>
+      <textarea id="feedback-input" name="message" required maxlength="500" placeholder="Коротко опиши проблему" aria-label="Описание проблемы"></textarea>
+      <p class="error" id="feedback-error"></p>
+      <div class="actions">
+        <button class="btn" type="submit">Отправить</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" role="status"></div>
+
+  <script>
+    const MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"];
+    const ROW_COLORS = [
+      ["yellow", "Жёлтый"],
+      ["green", "Зелёный"],
+      ["blue", "Голубой"],
+      ["pink", "Розовый"],
+      ["orange", "Оранжевый"],
+      ["lilac", "Сиреневый"]
+    ];
+    const WEEKDAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+
+    function swatchButtons(selected, playerId) {
+      const clearOn = !ROW_COLORS.some(([name]) => name === selected);
+      const clear = `<button class="swatch clear${clearOn ? " on" : ""}" type="button" data-color=""${playerId == null ? "" : ` data-id="${playerId}"`} aria-label="Без цвета" aria-pressed="${clearOn ? "true" : "false"}"></button>`;
+      const colors = ROW_COLORS.map(([name, label]) => {
+        const on = selected === name;
+        return `<button class="swatch ${name}${on ? " on" : ""}" type="button" data-color="${name}"${playerId == null ? "" : ` data-id="${playerId}"`} aria-label="${label}" aria-pressed="${on ? "true" : "false"}"></button>`;
+      }).join("");
+      return clear + colors;
+    }
+
+    function setColorPick(root, color) {
+      root.querySelectorAll(".swatch").forEach((swatch) => {
+        const on = (swatch.dataset.color || "") === (color || "");
+        swatch.classList.toggle("on", on);
+        swatch.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const hidden = root.querySelector('input[name="color"]') || root.closest("form")?.querySelector('input[name="color"]');
+      if (hidden) hidden.value = color || "";
+    }
+
+    function normalizePasses(passes) {
+      if (!Array.isArray(passes)) return [];
+      return WEEKDAYS.filter((day) => passes.includes(day));
+    }
+
+    function passChipButtons(selected, playerId) {
+      const set = new Set(normalizePasses(selected));
+      return WEEKDAYS.map((day) => {
+        const on = set.has(day);
+        return `<button class="pass-chip${on ? " on" : ""}" type="button" data-day="${day}"${playerId == null ? "" : ` data-id="${playerId}"`} aria-label="${day}" aria-pressed="${on ? "true" : "false"}">${day}</button>`;
+      }).join("");
+    }
+
+    function playerMetaMarkup(player) {
+      return `<div class="player-meta">
+        <div class="swatches" role="group" aria-label="Цвет строки ${esc(player.name)}" data-color-pick>${swatchButtons(player.color, player.id)}</div>
+        <div class="pass-chips" role="group" aria-label="Абонемент ${esc(player.name)}" data-pass-pick>${passChipButtons(player.passes, player.id)}</div>
+      </div>`;
+    }
+
+    function setPassPick(root, days) {
+      const selected = normalizePasses(days);
+      root.querySelectorAll(".pass-chip").forEach((chip) => {
+        const on = selected.includes(chip.dataset.day);
+        chip.classList.toggle("on", on);
+        chip.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const hidden = root.querySelector('input[name="passes"]') || root.closest("form")?.querySelector('input[name="passes"]');
+      if (hidden) hidden.value = selected.length ? JSON.stringify(selected) : "";
+    }
+
+    function readPassPick(root) {
+      return [...root.querySelectorAll(".pass-chip.on")].map((chip) => chip.dataset.day);
+    }
+
+    const boardEl = document.querySelector("#board");
+    const findEl = document.querySelector("#find");
+    const toolsHome = document.querySelector("#board-tools-home");
+    const dayFoldEl = document.querySelector("#day-fold");
+    const COMPACT_DAYS_KEY = "basket-compact-days";
+    const SAVED_OPEN_KEY = "basket-saved-open";
+
+    function parkBoardTools() {
+      toolsHome.appendChild(dayFoldEl);
+      toolsHome.appendChild(findEl);
+      dayFoldEl.hidden = true;
+    }
+
+    function placeBoardTools(who) {
+      const head = who.querySelector(".who-card") || who;
+      head.appendChild(dayFoldEl);
+      head.appendChild(findEl);
+      dayFoldEl.hidden = false;
+    }
+    const wordDialog = document.querySelector("#word");
+    const teamsDialog = document.querySelector("#teams");
+    const teamsList = document.querySelector("#teams-list");
+    const teamsError = document.querySelector("#teams-error");
+    const TEAM_COLORS = ["#ef4d12", "#2f6fdb", "#24520f", "#9b3fc4", "#d69a00", "#0f8a8a", "#c2185b", "#5d6b63"];
+    const wordForm = document.querySelector("#word-form");
+    const wordError = document.querySelector("#word-error");
+    const adminPanel = document.querySelector("#admin-panel");
+    const adminNav = document.querySelector("#admin-nav");
+    const sheetEl = document.querySelector("#sheet");
+    const lockEl = document.querySelector("#lock");
+    const playerList = document.querySelector("#player-list");
+    const venueList = document.querySelector("#venue-list");
+    const gameList = document.querySelector("#game-list");
+    const logList = document.querySelector("#log-list");
+    const feedbackList = document.querySelector("#feedback-list");
+    const feedbackCount = document.querySelector("#feedback-count");
+    const logsCount = document.querySelector("#logs-count");
+    const feedbackDialog = document.querySelector("#feedback");
+    const feedbackForm = document.querySelector("#feedback-form");
+    const feedbackError = document.querySelector("#feedback-error");
+    const bugBtn = document.querySelector("#bug-btn");
+    const addGameForm = document.querySelector("#add-game");
+    const toastEl = document.querySelector("#toast");
+    const ballDock = document.querySelector("#ball-dock");
+    const ballBtn = document.querySelector("#ball-btn");
+    const logoutRail = document.querySelector("#logout-rail");
+
+    let board = { players: [], venues: [], games: [] };
+    let isAdmin = false;
+    let view = "board";
+    let filter = "";
+    let dayAnchor = null;
+    let dayStart = 0;
+    let dayPer = 1;
+    let dayNarrow = false;
+    let dayLand = false;
+    let toastTimer = 0;
+    let saving = false;
+    let pendingMark = null;
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
+
+    function formatDate(iso) {
+      const [year, month, day] = iso.split("-").map(Number);
+      const text = `${day} ${MONTHS[month - 1]}`;
+      return year === new Date().getFullYear() ? text : `${text} ${year}`;
+    }
+
+    function formatPrice(price) {
+      return `${Number(price).toLocaleString("ru-RU")} ₽`;
+    }
+
+    function formatTime(game) {
+      return game.end ? `${game.start}–${game.end}` : game.start;
+    }
+
+    function toast(message, { bad } = {}) {
+      const isBad = bad ?? !/сохран|готово/i.test(message);
+      if (toastEl.parentElement !== document.body) document.body.append(toastEl);
+      toastEl.textContent = message;
+      toastEl.classList.toggle("bad", isBad);
+      toastEl.classList.add("on");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("on", "bad"), 2800);
+    }
+
+    let flashTimer = 0;
+    function flashSaved(node) {
+      if (!node) return;
+      node.classList.add("saved-flash");
+      const button = node.querySelector(".btn.save");
+      if (!button) return;
+      const previous = button.textContent;
+      button.textContent = "Готово";
+      clearTimeout(flashTimer);
+      flashTimer = setTimeout(() => {
+        if (button.isConnected) button.textContent = previous;
+        node.classList.remove("saved-flash");
+      }, 2800);
+    }
+
+    async function api(path, { method = "GET", body, admin = false } = {}) {
+      const headers = {};
+      if (body !== undefined) headers["Content-Type"] = "application/json";
+      const response = await fetch(path, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body)
+      });
+      const data = await response.json().catch(() => ({}));
+      if (response.status === 401 && admin) {
+        isAdmin = false;
+        syncAdmin();
+        openWord();
+      }
+      return { response, data };
+    }
+
+    function boardViewKey(data) {
+      return JSON.stringify({
+        admin: data.admin,
+        member: data.member,
+        players: data.players,
+        venues: data.venues,
+        games: data.games
+      });
+    }
+
+    function applyBoard(next) {
+      const sameBoard = boardViewKey(board) === boardViewKey(next);
+      board = next;
+      isAdmin = Boolean(next.admin);
+      syncAdmin();
+      syncLock();
+      if (!sameBoard) renderBoard();
+      if (teamsDialog.open && !teamsDrag) renderTeams();
+      if (!adminPanel.hidden) {
+        renderVenues();
+        renderPlayers();
+        renderGames();
+      }
+    }
+
+    const LAYOUT_EN = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`";
+    const LAYOUT_RU = "йцукенгшщзхъфывапролджэячсмитьбюё";
+
+    function switchLayout(text) {
+      let out = "";
+      for (const ch of String(text)) {
+        const lower = ch.toLowerCase();
+        let at = LAYOUT_EN.indexOf(lower);
+        if (at !== -1) {
+          out += LAYOUT_RU[at];
+          continue;
+        }
+        at = LAYOUT_RU.indexOf(lower);
+        if (at !== -1) {
+          out += LAYOUT_EN[at];
+          continue;
+        }
+        out += ch;
+      }
+      return out;
+    }
+
+    function normFind(value) {
+      return String(value).toLowerCase().replace(/ё/g, "е");
+    }
+
+    function nameMatches(name, rawQuery) {
+      const query = normFind(rawQuery.trim());
+      if (!query) return true;
+      const hay = normFind(name);
+      if (hay.includes(query)) return true;
+      const alt = normFind(switchLayout(rawQuery.trim()));
+      return Boolean(alt) && alt !== query && hay.includes(alt);
+    }
+
+    function renderBoard() {
+      const players = board.players.filter((player) => nameMatches(player.name, filter));
+      const hasTable = board.players.length > 0 && board.games.length > 0;
+      if (!hasTable) parkBoardTools();
+
+      if (!board.players.length && !board.games.length) {
+        let action = "";
+        let text = "Нужно что то добавить для начала";
+        if (isAdmin) {
+          text = "Добавь зал, игровые дни и участников — вкладки сверху.";
+          action = `<button class="btn" type="button" data-go-tab="venues">К залам</button>`;
+        } else if (!board.member) {
+          text = "Для настройки введи пароль организатора. Свои потом зайдут своим паролем.";
+          action = `<button class="btn" type="button" data-open-word>Ввести пароль</button>`;
+        }
+        boardEl.innerHTML = `
+          <section class="empty">
+            <h2>Пока пусто</h2>
+            <p>${text}</p>
+            ${action}
+          </section>`;
+        return;
+      }
+
+      if (!board.players.length || !board.games.length) {
+        const needPlayers = !board.players.length;
+        let text = needPlayers
+          ? "Игровые дни уже есть. Когда появится состав, можно будет ставиться."
+          : "Участники уже есть. Когда появится игровой день, напротив имён будут клетки.";
+        let action = "";
+        if (isAdmin) {
+          action = `<button class="btn" type="button" data-go-tab="${needPlayers ? "players" : "games"}">${needPlayers ? "К участникам" : "К дням"}</button>`;
+        } else if (!board.member) {
+          text = needPlayers
+            ? "Дни уже есть, но состав ещё не готов. Организатор входит по своему паролю."
+            : text;
+          action = `<button class="btn" type="button" data-open-word>Ввести пароль</button>`;
+        }
+        boardEl.innerHTML = `<section class="empty"><h2>Таблица ещё не собрана</h2><p>${text}</p>${action}</section>`;
+        return;
+      }
+
+      const placeStatus = (game) => {
+        if (game.reserve > 0) return { pill: "reserve", text: `+${game.reserve} резерв` };
+        if (game.full) return { pill: "full", text: "Нет мест" };
+        if (game.min != null && game.count < game.min) return { pill: "short", text: "Недобор" };
+        return { pill: "ok", text: "Есть место" };
+      };
+
+      const layout = dayLayout();
+      const total = board.games.length;
+      const land = Boolean(layout.land);
+      const paged = !land && total > layout.per;
+      let start = 0;
+      if (land) {
+        let at = board.games.findIndex((game) => game.id === dayAnchor);
+        if (at === -1) at = nearestDay();
+        start = Math.max(0, Math.min(at, Math.max(0, total - 1)));
+      } else if (paged) {
+        let at = board.games.findIndex((game) => game.id === dayAnchor);
+        if (at === -1) at = nearestDay();
+        start = Math.min(at, total - layout.per);
+      }
+      const games = land || paged ? board.games.slice(start, start + (land ? 1 : layout.per)) : board.games;
+      const fit = land || paged || layout.narrow;
+      dayStart = start;
+      dayPer = layout.per;
+      dayNarrow = layout.narrow;
+      dayLand = land;
+      syncLandChrome();
+
+      let pager = "";
+      if (paged) {
+        const nearest = nearestDay();
+        const last = games[games.length - 1];
+        const range = games.length > 1
+          ? `${formatDate(games[0].date)} – ${formatDate(last.date)}`
+          : formatDate(games[0].date);
+        const shown = games.length > 1 ? `${start + 1}–${start + games.length}` : `${start + 1}`;
+        const near = nearest < start || nearest >= start + games.length
+          ? ` · <button class="pager-near" type="button" data-page="near">к ближайшему</button>`
+          : "";
+        pager = `
+          <nav class="pager" aria-label="Игровые дни">
+            <button class="pager-btn" type="button" data-page="-1" aria-label="Предыдущие дни"${start === 0 ? " disabled" : ""}>‹</button>
+            <div class="pager-label"><b>${esc(range)}</b><span>${shown} из ${total}${near}</span></div>
+            <button class="pager-btn" type="button" data-page="1" aria-label="Следующие дни"${start + games.length >= total ? " disabled" : ""}>›</button>
+          </nav>`;
+      }
+
+      const head = games.map((game) => {
+        const status = placeStatus(game);
+        const minNote = game.min == null ? "" : `<span class="count-min">(min ${game.min})</span>`;
+        const placeName = game.mapUrl
+          ? `<a href="${esc(game.mapUrl)}" target="_blank" rel="noopener noreferrer" title="На карте">${esc(game.place)}</a>`
+          : esc(game.place);
+        const landPages = land && total > 1
+          ? `<div class="land-pages">
+              <button type="button" data-page="-1" aria-label="Предыдущий день"${start === 0 ? " disabled" : ""}>&lt;</button>
+              <button type="button" data-page="1" aria-label="Следующий день"${start + 1 >= total ? " disabled" : ""}>&gt;</button>
+            </div>`
+          : "";
+        return `<th class="day" scope="col">
+          <div class="day-card">
+            ${landPages}
+            <div class="day-top"><span class="wd">${esc(game.weekday)}</span><span class="day-tools"><span class="pill ${status.pill}">${status.text}</span>${isAdmin ? `<button class="more" type="button" data-edit-game="${game.id}" aria-label="Изменить день ${esc(formatDate(game.date))}" title="Изменить">⋮</button>` : ""}</span></div>
+            <div class="day-date">${esc(formatDate(game.date))}</div>
+            <div class="day-time">${esc(formatTime(game))}</div>
+            <div class="day-place">${placeName}</div>
+            ${game.price == null ? "" : `<div class="day-price">${esc(formatPrice(game.price))}</div>`}
+            ${game.comment ? `<div class="day-note">${esc(game.comment)}</div>` : ""}
+            <div class="count-block">
+              <div class="count"><span class="count-main">${game.count}<span> / ${game.max}</span></span>${minNote}</div>
+              <button class="teams-btn" type="button" data-teams="${game.id}">Команды</button>
+            </div>
+          </div>
+        </th>`;
+      }).join("");
+
+      const rows = players.map((player) => {
+        const cells = games.map((game) => {
+          const place = game.marks.indexOf(player.id);
+          const on = place !== -1;
+          const reserve = on && place >= game.max;
+          const label = `${player.name}, ${formatDate(game.date)}, ${game.place}${reserve ? ", резерв" : ""}`;
+          return `<td class="cell"><button class="mark${reserve ? " reserve" : ""}" type="button" data-player="${player.id}" data-game="${game.id}" aria-pressed="${on ? "true" : "false"}" aria-label="${esc(label)}">${on ? "✓" : ""}</button></td>`;
+        }).join("");
+        const known = ROW_COLORS.some(([name]) => name === player.color);
+        const tint = isAdmin && known ? ` class="tint ${player.color}"` : "";
+        const name = isAdmin
+          ? `<button class="player-edit" type="button" data-edit-player="${player.id}" aria-label="Изменить ${esc(player.name)}" title="Изменить">${esc(player.name)}</button>`
+          : esc(player.name);
+        const passes = normalizePasses(player.passes);
+        const tags = passes.length
+          ? `<span class="pass-tags" aria-label="Абонемент">${passes.map((day) => `<span class="pass-tag">${esc(day)}</span>`).join("")}</span>`
+          : "";
+        return `<tr${tint}><th class="player" scope="row"><div class="player-cell">${name}${tags}</div></th>${cells}</tr>`;
+      }).join("");
+
+      const emptyFilter = players.length ? "" : `<tr><th class="player" scope="row">Никого не нашли</th>${games.map(() => "<td></td>").join("")}</tr>`;
+
+      const wrap = boardEl.querySelector(".table-wrap");
+      const left = wrap && !fit ? wrap.scrollLeft : 0;
+      const top = wrap ? wrap.scrollTop : 0;
+      const cols = fit ? `<colgroup><col style="width: ${layout.first}px"><col span="${games.length}"></colgroup>` : "";
+      const keepFind = document.activeElement === findEl;
+      const findPos = keepFind ? findEl.selectionStart : null;
+      parkBoardTools();
+      boardEl.innerHTML = `${pager}
+        <div class="table-card${fit ? " fit" : ""}">
+          <div class="table-wrap">
+            <table>
+              <caption>Участники и игровые дни</caption>
+              ${cols}
+              <thead><tr><th class="who" scope="col"><div class="day-card who-card"><div class="day-top"><span class="wd">Участник</span></div></div></th>${head}</tr></thead>
+              <tbody>${rows || emptyFilter}</tbody>
+            </table>
+          </div>
+        </div>`;
+      placeBoardTools(boardEl.querySelector(".who"));
+      findEl.value = filter;
+      if (keepFind) {
+        findEl.focus();
+        if (findPos != null) findEl.setSelectionRange(findPos, findPos);
+      }
+      const next = boardEl.querySelector(".table-wrap");
+      restoreTableScroll(next, left, top);
+      next.addEventListener("scroll", () => updateScrollHints(next), { passive: true });
+      updateScrollHints(next);
+    }
+
+    function updateScrollSnap(wrap) {
+      const corner = wrap.querySelector("thead th:first-child");
+      const head = wrap.querySelector("thead tr");
+      const left = `${corner ? corner.offsetWidth : 168}px`;
+      const top = `${head ? head.offsetHeight : 0}px`;
+      if (wrap.dataset.snapLeft !== left) {
+        wrap.dataset.snapLeft = left;
+        wrap.style.setProperty("--snap-left", left);
+      }
+      if (wrap.dataset.snapTop !== top) {
+        wrap.dataset.snapTop = top;
+        wrap.style.setProperty("--snap-top", top);
+      }
+    }
+
+    function restoreTableScroll(wrap, left, top) {
+      updateScrollSnap(wrap);
+      wrap.style.scrollSnapType = "none";
+      wrap.scrollLeft = left;
+      wrap.scrollTop = top;
+      void wrap.offsetHeight;
+      requestAnimationFrame(() => {
+        wrap.scrollLeft = left;
+        wrap.scrollTop = top;
+        wrap.style.scrollSnapType = "";
+      });
+    }
+
+    function updateScrollHints(wrap) {
+      const card = wrap.closest(".table-card");
+      if (!card) return;
+      const rest = wrap.scrollWidth - wrap.clientWidth - wrap.scrollLeft;
+      card.classList.toggle("more-right", rest > 2);
+      card.classList.toggle("scrolled", wrap.scrollLeft > 2);
+    }
+
+    function landscapeBoard() {
+      return matchMedia("(orientation: landscape) and (max-height: 560px)").matches;
+    }
+
+    function syncLandChrome() {
+      document.body.classList.toggle(
+        "land-board",
+        landscapeBoard() && view === "board" && Boolean(board.member) && lockEl.hidden
+      );
+    }
+
+    function dayLayout() {
+      const page = boardEl.closest(".wrap");
+      const style = getComputedStyle(page);
+      const room = page.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      if (landscapeBoard()) {
+        const width = Math.max(0, room - 2);
+        const first = Math.round(Math.min(300, Math.max(132, width * 0.48)));
+        return { narrow: true, first, per: 1, land: true };
+      }
+      const narrow = matchMedia("(max-width: 640px)").matches;
+      const tiny = matchMedia("(max-width: 360px)").matches;
+      const first = tiny ? 96 : narrow ? 112 : 220;
+      const day = tiny ? 110 : narrow ? 120 : 176;
+      const width = Math.min(1180, room) - 2;
+      return { narrow, first, per: Math.max(1, Math.floor((width - first) / day)), land: false };
+    }
+
+    function nearestDay() {
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const at = board.games.findIndex((game) => game.date >= today);
+      return at === -1 ? board.games.length - 1 : at;
+    }
+
+    function pageDays(step) {
+      const total = board.games.length;
+      if (total <= dayPer) return;
+      const target = step === "near" ? nearestDay() : dayStart + step * dayPer;
+      const next = Math.max(0, Math.min(target, total - dayPer));
+      if (step !== "near" && next === dayStart) return;
+      dayAnchor = board.games[next].id;
+      renderBoard();
+    }
+
+    window.addEventListener("resize", () => {
+      const layout = dayLayout();
+      const land = Boolean(layout.land);
+      if (land && view !== "board") {
+        if (teamsDialog.open) teamsDialog.close();
+        setView("board");
+        return;
+      }
+      if (layout.per !== dayPer || layout.narrow !== dayNarrow || land !== dayLand) {
+        syncLandChrome();
+        if (view === "board") renderBoard();
+        else syncLandChrome();
+        return;
+      }
+      syncLandChrome();
+      const wrap = boardEl.querySelector(".table-wrap");
+      if (wrap) {
+        updateScrollSnap(wrap);
+        updateScrollHints(wrap);
+      }
+    });
+
+    let swipe = null;
+    boardEl.addEventListener("touchstart", (event) => {
+      swipe = event.touches.length === 1 && boardEl.querySelector(".pager")
+        ? { x: event.touches[0].clientX, y: event.touches[0].clientY }
+        : null;
+    }, { passive: true });
+    boardEl.addEventListener("touchend", (event) => {
+      if (!swipe) return;
+      const dx = event.changedTouches[0].clientX - swipe.x;
+      const dy = event.changedTouches[0].clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) pageDays(dx < 0 ? 1 : -1);
+    }, { passive: true });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (view !== "board" || !lockEl.hidden || wordDialog.open || teamsDialog.open || event.target.closest?.("input, textarea, select")) return;
+      pageDays(event.key === "ArrowRight" ? 1 : -1);
+    });
+
+    function readSavedOpen() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SAVED_OPEN_KEY) || "{}");
+        return raw && typeof raw === "object" ? raw : {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function writeSavedOpen(map) {
+      try {
+        localStorage.setItem(SAVED_OPEN_KEY, JSON.stringify(map));
+      } catch (_) {}
+    }
+
+    function foldSaved(list, count) {
+      const saved = list.closest("details");
+      saved.hidden = count === 0;
+      saved.querySelector("summary b").textContent = String(count);
+      if (!saved.id) return;
+      const remembered = readSavedOpen()[saved.id];
+      if (typeof remembered === "boolean") saved.open = remembered;
+    }
+
+    for (const saved of document.querySelectorAll("details.saved[id]")) {
+      const remembered = readSavedOpen()[saved.id];
+      if (typeof remembered === "boolean") saved.open = remembered;
+      saved.addEventListener("toggle", () => {
+        const map = readSavedOpen();
+        map[saved.id] = saved.open;
+        writeSavedOpen(map);
+      });
+    }
+
+    function renderPlayers() {
+      foldSaved(playerList, board.players.length);
+      if (!board.players.length) {
+        playerList.innerHTML = "";
+        return;
+      }
+      playerList.innerHTML = board.players.map((player, index) => {
+        const known = ROW_COLORS.some(([name]) => name === player.color);
+        return `
+        <li class="player-row${known ? ` ${player.color}` : ""}">
+          <div class="player-move">
+            <button class="icon-btn" type="button" data-move="-1" data-id="${player.id}" ${index === 0 ? "disabled" : ""} aria-label="Выше">↑</button>
+            <button class="icon-btn" type="button" data-move="1" data-id="${player.id}" ${index === board.players.length - 1 ? "disabled" : ""} aria-label="Ниже">↓</button>
+          </div>
+          <form data-rename="${player.id}" data-original="${esc(player.name)}">
+            <input name="name" type="text" maxlength="80" required value="${esc(player.name)}" placeholder="Имя" aria-label="Имя">
+          </form>
+          ${playerMetaMarkup(player)}
+          <div class="pair">
+            <button class="btn save" type="submit" form="rename-${player.id}" disabled>Ок</button>
+            <button class="btn danger" type="button" data-delete-player="${player.id}">Удалить</button>
+          </div>
+        </li>`;
+      }).join("");
+      playerList.querySelectorAll("form").forEach((form) => {
+        form.id = `rename-${form.dataset.rename}`;
+      });
+    }
+
+    function syncRenameSave(form) {
+      const save = form.closest(".player-row")?.querySelector(".btn.save");
+      if (!save) return;
+      const name = form.querySelector('input[name="name"]')?.value ?? "";
+      save.disabled = name === (form.dataset.original || "");
+    }
+
+    function formSnapshot(form) {
+      const data = new FormData(form);
+      return [...new Set(data.keys())]
+        .sort()
+        .map((key) => `${key}=${data.getAll(key).map(String).join("\0")}`)
+        .join("&");
+    }
+
+    function syncFormSave(form) {
+      const save = form.querySelector(":scope > .pair .btn.save, :scope > .wide.pair .btn.save, .btn.save");
+      if (!save || !form.dataset.baseline) return;
+      save.disabled = formSnapshot(form) === form.dataset.baseline;
+    }
+
+    function bindFormSave(form) {
+      form.dataset.baseline = formSnapshot(form);
+      syncFormSave(form);
+    }
+
+    function venueOptions(selectedId) {
+      const venues = board.venues || [];
+      const blank = `<option value="">Выбери зал</option>`;
+      return blank + venues.map((venue) => `
+        <option value="${venue.id}" ${venue.id === selectedId ? "selected" : ""}>${esc(venue.name)}</option>
+      `).join("");
+    }
+
+    function renderVenues() {
+      const venues = board.venues || [];
+      const addSelect = addGameForm.querySelector("select[name=venueId]");
+      const keep = Number(addSelect.value) || "";
+      addSelect.innerHTML = venueOptions(keep);
+      addSelect.disabled = venues.length === 0;
+      addGameForm.querySelector("button[type=submit]").disabled = venues.length === 0;
+      foldSaved(venueList, venues.length);
+      if (!venues.length) {
+        venueList.innerHTML = "";
+        return;
+      }
+      venueList.innerHTML = venues.map((venue) => `
+        <form class="game-card grid" data-venue-form="${venue.id}">
+          <label class="wide">
+            <input name="name" type="text" maxlength="80" required value="${esc(venue.name)}" placeholder="Название" aria-label="Название">
+          </label>
+          <label class="wide">
+            <input name="mapUrl" type="url" maxlength="500" value="${esc(venue.mapUrl || "")}" placeholder="Ссылка на Яндекс Карты" aria-label="Ссылка на Яндекс Карты">
+          </label>
+          <div class="wide pair">
+            <button class="btn save" type="submit" disabled>Сохранить</button>
+            <button class="btn danger" type="button" data-delete-venue="${venue.id}">Удалить</button>
+          </div>
+        </form>
+      `).join("");
+      venueList.querySelectorAll("[data-venue-form]").forEach(bindFormSave);
+    }
+
+    function renderGames() {
+      foldSaved(gameList, board.games.length);
+      if (!board.games.length) {
+        gameList.innerHTML = "";
+        return;
+      }
+      gameList.innerHTML = board.games.map((game) => `
+        <form class="game-card grid" data-game-form="${game.id}">
+          <label>Дата <input name="date" type="date" required value="${esc(game.date)}"></label>
+          <label>Начало <input name="start" type="time" required value="${esc(game.start)}"></label>
+          <label>Конец <input name="end" type="time" value="${esc(game.end || "")}"></label>
+          <label>Стоимость, ₽ <input name="price" type="number" min="0" max="100000" step="1" inputmode="numeric" value="${game.price == null ? "" : game.price}"></label>
+          <div>
+            <label for="min-${game.id}">Минимум (чел.)</label>
+            <span class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Меньше">−</button>
+              <input id="min-${game.id}" name="min" type="number" min="1" max="100" step="1" inputmode="numeric" value="${game.min == null ? "" : game.min}">
+              <button class="step" type="button" data-step="1" aria-label="Больше">+</button>
+            </span>
+          </div>
+          <div>
+            <label for="max-${game.id}">Максимум (чел.)</label>
+            <span class="stepper">
+              <button class="step" type="button" data-step="-1" aria-label="Меньше">−</button>
+              <input id="max-${game.id}" name="max" type="number" min="1" max="100" step="1" inputmode="numeric" required value="${game.max}">
+              <button class="step" type="button" data-step="1" aria-label="Больше">+</button>
+            </span>
+          </div>
+          <label>Кольца
+            <select name="courts">
+              <option value="2" ${game.courts === 1 ? "" : "selected"}>2 кольца</option>
+              <option value="1" ${game.courts === 1 ? "selected" : ""}>1 кольцо</option>
+            </select>
+          </label>
+          <label class="wide">Зал <select name="venueId" required>${venueOptions(game.venueId)}</select></label>
+          <label class="wide"><input name="comment" type="text" maxlength="80" value="${esc(game.comment || "")}" placeholder="Комментарий" aria-label="Комментарий"></label>
+          <div class="wide pair">
+            <button class="btn save" type="submit" disabled>Сохранить</button>
+            <button class="btn danger" type="button" data-delete-game="${game.id}">Удалить</button>
+          </div>
+        </form>`).join("");
+      gameList.querySelectorAll("[data-game-form]").forEach(bindFormSave);
+    }
+
+    function setHelpOpen(button, open) {
+      const help = document.getElementById(button.getAttribute("aria-controls") || "");
+      if (!help) return;
+      help.hidden = !open;
+      button.setAttribute("aria-expanded", open ? "true" : "false");
+    }
+
+    function collapseHelp(root = document) {
+      root.querySelectorAll("[data-info]").forEach((button) => setHelpOpen(button, false));
+    }
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-info]");
+      if (!button) return;
+      event.preventDefault();
+      setHelpOpen(button, button.getAttribute("aria-expanded") !== "true");
+    });
+
+    function setView(name) {
+      view = isAdmin ? name : "board";
+      const admin = view !== "board";
+      adminNav.querySelectorAll("[data-tab]").forEach((tab) => {
+        const on = tab.dataset.tab === view;
+        tab.classList.toggle("on", on);
+        tab.setAttribute("aria-selected", on ? "true" : "false");
+      });
+      document.querySelectorAll("[data-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.panel !== view;
+        panel.inert = panel.hidden;
+      });
+      collapseHelp(adminPanel);
+      if (admin && !sheetEl.classList.contains("admin-view")) sheetEl.style.width = `min(${sheetEl.offsetWidth}px, 100%)`;
+      if (!admin) sheetEl.style.width = "";
+      sheetEl.classList.toggle("admin-view", admin);
+      adminPanel.hidden = !admin;
+      syncLogout();
+      syncLandChrome();
+      if (admin) {
+        adminPanel.scrollTop = 0;
+        renderVenues();
+        renderPlayers();
+        renderGames();
+        if (view === "logs") renderLogs();
+      } else {
+        renderBoard();
+      }
+    }
+
+    let editTimer = 0;
+    function editItem(tab, list, selector) {
+      setView(tab);
+      const found = list.querySelector(selector);
+      if (!found) return;
+      const item = found.closest(".player-row") || found;
+      list.closest("details").open = true;
+      item.scrollIntoView({ block: "center" });
+      document.querySelectorAll(".edit-flash").forEach((node) => node.classList.remove("edit-flash"));
+      item.classList.add("edit-flash");
+      clearTimeout(editTimer);
+      editTimer = setTimeout(() => item.classList.remove("edit-flash"), 4000);
+      if (matchMedia("(hover: hover)").matches) item.querySelector("input")?.focus({ preventScroll: true });
+    }
+
+    function syncAdmin() {
+      adminNav.hidden = !isAdmin;
+      sheetEl.classList.toggle("is-admin", isAdmin);
+      syncLogout();
+      if (!isAdmin && view !== "board") setView("board");
+    }
+
+    let logoutHintBooted = false;
+
+    function syncLogout() {
+      const can = Boolean(board.member);
+      ballDock.classList.toggle("can-logout", can);
+      logoutRail.hidden = !can;
+      bugBtn.hidden = !can;
+      if (!can && feedbackDialog.open) feedbackDialog.close();
+      ballBtn.title = can ? "Свайп влево — выйти" : "Нажми — ввести пароль";
+      ballBtn.setAttribute("aria-label", can ? "Свайп влево — выйти" : "Ввести пароль");
+      if (!can) {
+        logoutHintBooted = false;
+        stopLogoutHintLoop();
+        return;
+      }
+      if (!logoutHintBooted) {
+        logoutHintBooted = true;
+        stopLogoutHintLoop();
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => startLogoutHintLoop());
+        });
+        return;
+      }
+      startLogoutHintLoop();
+    }
+
+    function syncDayFold(on = sheetEl.classList.contains("compact-days")) {
+      sheetEl.classList.toggle("compact-days", on);
+      dayFoldEl.setAttribute("aria-pressed", on ? "true" : "false");
+      const label = on ? "Подробно" : "Кратко";
+      const tip = on ? "Показать детали дня" : "Скрыть детали дня";
+      dayFoldEl.title = tip;
+      dayFoldEl.setAttribute("aria-label", tip);
+      const text = dayFoldEl.querySelector("[data-fold-label]");
+      if (text) text.textContent = label;
+      try {
+        localStorage.setItem(COMPACT_DAYS_KEY, on ? "1" : "0");
+      } catch (_) {}
+    }
+
+    try {
+      syncDayFold(localStorage.getItem(COMPACT_DAYS_KEY) === "1");
+    } catch (_) {
+      syncDayFold(false);
+    }
+
+    dayFoldEl.addEventListener("click", () => {
+      const wrap = boardEl.querySelector(".table-wrap");
+      const left = wrap ? wrap.scrollLeft : 0;
+      const top = wrap ? wrap.scrollTop : 0;
+      const headBefore = wrap?.querySelector("thead tr")?.offsetHeight || 0;
+      syncDayFold(!sheetEl.classList.contains("compact-days"));
+      if (wrap) {
+        const headAfter = wrap.querySelector("thead tr")?.offsetHeight || 0;
+        wrap.dataset.snapLeft = "";
+        wrap.dataset.snapTop = "";
+        restoreTableScroll(wrap, left, Math.max(0, top - (headBefore - headAfter)));
+        updateScrollHints(wrap);
+      }
+    });
+
+    function syncLock() {
+      const locked = !board.member;
+      sheetEl.classList.toggle("locked", locked);
+      lockEl.hidden = !locked;
+      boardEl.inert = locked;
+      findEl.disabled = locked;
+      if (locked && filter) {
+        filter = "";
+        findEl.value = "";
+      }
+      syncLandChrome();
+    }
+
+    function openWord() {
+      wordError.textContent = "";
+      wordForm.reset();
+      if (!wordDialog.open) wordDialog.showModal();
+      document.querySelector("#word-input").focus();
+    }
+
+    function formatLogTime(value) {
+      const date = new Date(String(value).replace(" ", "T") + "Z");
+      const day = String(date.getDate()).padStart(2, "0");
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      const seconds = String(date.getSeconds()).padStart(2, "0");
+      return `${day}.${month} ${hours}:${minutes}:${seconds}`;
+    }
+
+    async function renderLogs() {
+      const WHO = { admin: "админ", member: "свой", guest: "гость" };
+      const { response, data } = await api("/api/admin/logs", { admin: true });
+      if (!response.ok) {
+        feedbackCount.textContent = "0";
+        logsCount.textContent = "0";
+        feedbackList.innerHTML = `<li class="note">Не загрузилось</li>`;
+        logList.innerHTML = `<li class="note">Не загрузилось</li>`;
+        return;
+      }
+      const reports = data.feedback || [];
+      feedbackCount.textContent = String(reports.length);
+      feedbackList.innerHTML = reports.length
+        ? reports.map((entry) => {
+          const who = WHO[entry.who] ? WHO[entry.who] : "";
+          const bits = [formatLogTime(entry.created_at), who, entry.ip, entry.device].filter(Boolean);
+          return `<li class="log-feedback-item">
+            <p class="msg">${esc(entry.message)}</p>
+            <div class="meta">${bits.map(esc).join(" · ")}</div>
+            <div class="pair">
+              <button class="btn danger" type="button" data-delete-feedback="${entry.id}">Удалить</button>
+            </div>
+          </li>`;
+        }).join("")
+        : `<li class="note">Пока нет сообщений</li>`;
+
+      const logs = data.logs || [];
+      logsCount.textContent = String(logs.length);
+      if (!logs.length) {
+        logList.innerHTML = `<li class="note">Пока пусто</li>`;
+        return;
+      }
+      logList.innerHTML = logs.map((entry) => {
+        const bad = entry.status >= 400 ? " bad" : "";
+        const who = WHO[entry.who] ? `<span class="who-${esc(entry.who)}">${WHO[entry.who]}</span>` : "";
+        const action = entry.action || `${entry.method} ${entry.path}`;
+        const bits = [
+          entry.ip ? `<span class="ip">${esc(entry.ip)}</span>` : "",
+          who,
+          entry.device ? esc(entry.device) : "",
+          `${entry.ms} мс`
+        ].filter(Boolean);
+        return `<li class="log-row">
+          <div class="head">
+            <span class="action">${esc(action)}</span>
+            <span class="status${bad}">${entry.status}</span>
+          </div>
+          <div class="meta">${esc(formatLogTime(entry.created_at))} · ${bits.join(" · ")}</div>
+        </li>`;
+      }).join("");
+    }
+
+    async function refresh() {
+      const { response, data } = await api("/api/board", { admin: isAdmin });
+      if (response.status === 401 && data.code === "word") {
+        board = { players: [], venues: [], games: [], member: false, admin: false };
+        isAdmin = false;
+        syncAdmin();
+        syncLock();
+        boardEl.innerHTML = "";
+        return;
+      }
+      if (!response.ok) {
+        boardEl.innerHTML = `<section class="empty"><h2>Не загрузилось</h2><p>Обнови страницу.</p></section>`;
+        return;
+      }
+      applyBoard(data);
+    }
+
+    let teamsGame = null;
+    let teamsSize = 3;
+    let teamsQueueOn = false;
+    let teamsPicked = null;
+    let teamsDrag = null;
+    let teamsFlash = null;
+    let teamsFlashTimer = 0;
+
+    function teamsGameData() {
+      return board.games.find((game) => game.id === teamsGame) || null;
+    }
+
+    function openTeams(gameId) {
+      teamsGame = gameId;
+      teamsPicked = null;
+      teamsQueueOn = false;
+      teamsError.textContent = "";
+      renderTeams();
+      if (!teamsDialog.open) teamsDialog.showModal();
+    }
+
+    function renderTeams() {
+      const game = teamsGameData();
+      if (!game) {
+        teamsDialog.close();
+        return;
+      }
+      const admin = isAdmin;
+      document.querySelector("#teams-sub").textContent =
+        `${game.weekday}, ${formatDate(game.date)}, ${formatTime(game)} · ${game.place}`;
+      document.querySelectorAll("[data-size]").forEach((button) => {
+        const on = !teamsQueueOn && Number(button.dataset.size) === teamsSize;
+        button.classList.toggle("on", on);
+        button.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      const queueTab = document.querySelector("[data-view=queue]");
+      queueTab.classList.toggle("on", teamsQueueOn);
+      queueTab.setAttribute("aria-pressed", teamsQueueOn ? "true" : "false");
+      document.querySelector("#teams-shuffle").hidden = !admin;
+
+      const names = new Map(board.players.map((player) => [player.id, player]));
+      const groups = teamGroups();
+      const cardButton = document.querySelector("#teams-card-open");
+      teamsList.classList.toggle("picking", admin && teamsPicked != null);
+      if (!groups.flat().length) {
+        const text = game.count && teamsSize === 5
+          ? `Команды по 5 собираются, когда записались хотя бы 10 человек. Сейчас ${game.count}.`
+          : "Пока никто не записался.";
+        teamsList.innerHTML = `<p class="teams-empty">${text}</p>`;
+        cardButton.hidden = true;
+        if (teamsCardOn) hideTeamsCard();
+        renderQueue();
+        return;
+      }
+      cardButton.hidden = !admin;
+      if (!admin && teamsCardOn) hideTeamsCard();
+      const bench = groups.length - 1;
+      teamsList.innerHTML = groups.map((group, index) => {
+        const isBench = index === bench;
+        if (isBench && !group.length && !admin) return "";
+        const chips = group.map((id) => {
+          const player = names.get(id);
+          const known = admin && player && ROW_COLORS.some(([name]) => name === player.color);
+          const classes = ["chip", admin ? "movable" : "", known ? player.color : "", teamsPicked === id ? "picked" : ""].filter(Boolean).join(" ");
+          const role = admin ? ` role="button" aria-pressed="${teamsPicked === id ? "true" : "false"}"` : "";
+          return `<span class="${classes}" data-chip="${id}"${role}>${esc(player ? player.name : "—")}</span>`;
+        }).join("");
+        if (isBench) {
+          const empty = group.length ? "" : `<span class="bench-empty">Перетащи сюда, чтобы убрать из команды</span>`;
+          return `<section class="team bench" data-team="${index}">
+            <div class="team-head">Замена</div>
+            <div class="team-chips">${chips}${empty}</div>
+          </section>`;
+        }
+        const full = group.length >= teamsSize ? " full" : "";
+        return `<section class="team${full}" data-team="${index}" style="--team: ${TEAM_COLORS[index % TEAM_COLORS.length]}">
+          <div class="team-head">Команда ${index + 1}</div>
+          <div class="team-chips">${chips}</div>
+        </section>`;
+      }).join("");
+      applyTeamsFlash();
+      renderQueue();
+      if (teamsCardOn) paintTeamsCard();
+    }
+
+    function clampSlotMinutes(minutes) {
+      const value = Number(minutes);
+      if (!Number.isInteger(value)) return 8;
+      return Math.min(30, Math.max(4, value));
+    }
+
+    function clampBreakMinutes(minutes) {
+      const value = Number(minutes);
+      if (!Number.isInteger(value)) return 2;
+      return Math.min(15, Math.max(0, value));
+    }
+
+    function clockSpan(start, end) {
+      const read = (value) => {
+        const match = String(value || "").match(/^(\d{2}):(\d{2})$/);
+        if (!match) return null;
+        return Number(match[1]) * 60 + Number(match[2]);
+      };
+      const from = read(start);
+      const to = read(end);
+      if (from == null || to == null) return 0;
+      let diff = to - from;
+      if (diff <= 0) diff += 24 * 60;
+      return diff;
+    }
+
+    function sessionSlots(start, end, minutes, teamCount, breakMinutes = 2) {
+      if (teamCount < 2) return 0;
+      const pairs = (teamCount * (teamCount - 1)) / 2;
+      if (!end) return pairs;
+      const span = clockSpan(start, end);
+      if (!span) return pairs;
+      const pause = clampBreakMinutes(breakMinutes);
+      const pitch = clampSlotMinutes(minutes) + pause;
+      return Math.max(1, Math.min(36, Math.floor((span + pause) / pitch)));
+    }
+
+    function scoreBefore(left, right) {
+      for (let i = 0; i < left.length; i += 1) {
+        if (left[i] !== right[i]) return left[i] < right[i];
+      }
+      return false;
+    }
+
+    function matchSlots(teamCount, slots) {
+      const count = Math.floor(Number(teamCount));
+      const total = Math.floor(Number(slots));
+      if (count < 2 || total < 1) return [];
+      const pairs = [];
+      for (let a = 0; a < count; a += 1) {
+        for (let b = a + 1; b < count; b += 1) pairs.push([a, b]);
+      }
+      const played = new Map(pairs.map(([a, b]) => [`${a}:${b}`, 0]));
+      const gamesPlayed = Array(count).fill(0);
+      const order = [];
+      let prev = null;
+      for (let slot = 0; slot < total; slot += 1) {
+        let best = null;
+        for (const [a, b] of pairs) {
+          const repeats = played.get(`${a}:${b}`);
+          const same = prev && prev[0] === a && prev[1] === b ? 1 : 0;
+          const load = gamesPlayed[a] + gamesPlayed[b];
+          const back = prev && (prev[0] === a || prev[1] === a || prev[0] === b || prev[1] === b) ? 1 : 0;
+          const score = [repeats, same, load, back, a, b];
+          if (!best || scoreBefore(score, best.score)) best = { pair: [a, b], score };
+        }
+        const [a, b] = best.pair;
+        played.set(`${a}:${b}`, played.get(`${a}:${b}`) + 1);
+        gamesPlayed[a] += 1;
+        gamesPlayed[b] += 1;
+        prev = best.pair;
+        order.push([a, b]);
+      }
+      return order;
+    }
+
+    function matchWaves(teamCount, waves, courts = 2) {
+      if (Number(courts) === 1) return matchSlots(teamCount, waves).map((pair) => [pair]);
+      const count = Math.floor(Number(teamCount));
+      const total = Math.floor(Number(waves));
+      if (count < 2 || total < 1) return [];
+      const pairs = [];
+      for (let a = 0; a < count; a += 1) {
+        for (let b = a + 1; b < count; b += 1) pairs.push([a, b]);
+      }
+      const played = new Map(pairs.map(([a, b]) => [`${a}:${b}`, 0]));
+      const gamesPlayed = Array(count).fill(0);
+      const last = Array(count).fill(-1);
+      const capacity = Math.min(2, Math.floor(count / 2));
+      const order = [];
+      let prev = [];
+      for (let slot = 0; slot < total; slot += 1) {
+        const playing = [...Array(count).keys()].sort((a, b) => {
+          if (gamesPlayed[a] !== gamesPlayed[b]) return gamesPlayed[a] - gamesPlayed[b];
+          if (last[a] !== last[b]) return last[a] - last[b];
+          return slot % 2 === 0 ? a - b : b - a;
+        }).slice(0, capacity * 2);
+        const allowed = new Set(playing);
+        const used = new Set();
+        const wave = [];
+        const prevKey = new Set(prev.map(([a, b]) => `${a}:${b}`));
+        for (let n = 0; n < capacity; n += 1) {
+          let best = null;
+          for (const [a, b] of pairs) {
+            if (!allowed.has(a) || !allowed.has(b) || used.has(a) || used.has(b)) continue;
+            const repeats = played.get(`${a}:${b}`);
+            const same = prevKey.has(`${a}:${b}`) ? 1 : 0;
+            const score = [repeats, same, a, b];
+            if (!best || scoreBefore(score, best.score)) best = { pair: [a, b], score };
+          }
+          if (!best) break;
+          wave.push(best.pair);
+          used.add(best.pair[0]);
+          used.add(best.pair[1]);
+        }
+        for (const [a, b] of wave) {
+          played.set(`${a}:${b}`, played.get(`${a}:${b}`) + 1);
+          gamesPlayed[a] += 1;
+          gamesPlayed[b] += 1;
+          last[a] = slot;
+          last[b] = slot;
+        }
+        prev = wave;
+        order.push(wave);
+      }
+      return order;
+    }
+
+    function clockPlus(start, add) {
+      const match = String(start || "").match(/^(\d{2}):(\d{2})$/);
+      if (!match) return "";
+      const total = (Number(match[1]) * 60 + Number(match[2]) + add) % (24 * 60);
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    }
+
+    function queuePlan(game, groups) {
+      const teams = groups.slice(0, -1).filter((team) => team.length);
+      const minutes = clampSlotMinutes(game?.slotMinutes || 8);
+      const pause = clampBreakMinutes(game?.breakMinutes ?? 2);
+      const courts = game?.courts === 1 ? 1 : 2;
+      const slots = game ? sessionSlots(game.start, game.end, minutes, teams.length, pause) : 0;
+      return {
+        minutes,
+        pause,
+        courts,
+        teams,
+        order: matchWaves(teams.length, slots, courts).map((wave, index) => ({
+          time: clockPlus(game.start, index * (minutes + pause)),
+          games: wave.map(([a, b]) => ({ a, b })),
+        })),
+      };
+    }
+
+    function renderQueue() {
+      const queue = document.querySelector("#teams-queue");
+      const game = teamsGameData();
+      const plan = game ? queuePlan(game, teamGroups()) : { order: [], minutes: 8, pause: 2, courts: 2, teams: [] };
+      const step = document.querySelector("#queue-step");
+      const mins = document.querySelector("#queue-mins");
+      const input = document.querySelector("#slot-minutes");
+      const breakInput = document.querySelector("#break-minutes");
+      const side = (index) => `<span class="queue-team">Команда ${index + 1}</span>`;
+      const matchHtml = (match, hoop) => `
+        <span class="queue-vs">
+          ${hoop ? `<span class="queue-hoop">${hoop}</span>` : ""}
+          <span class="queue-dot" style="background:${TEAM_COLORS[match.a % TEAM_COLORS.length]}"></span>
+          ${side(match.a)}
+          <span>—</span>
+          <span class="queue-dot" style="background:${TEAM_COLORS[match.b % TEAM_COLORS.length]}"></span>
+          ${side(match.b)}
+        </span>`;
+      if (!plan.order.length) {
+        document.querySelector("#queue-list").innerHTML = `<li class="queue-empty">Нужны хотя бы две команды.</li>`;
+      } else {
+        document.querySelector("#queue-list").innerHTML = plan.order.map((row) => `
+        <li>
+          <span class="queue-time">${row.time}</span>
+          <span class="queue-wave">${row.games.map((match, index) => matchHtml(match, row.games.length > 1 ? index + 1 : 0)).join("")}</span>
+        </li>
+      `).join("");
+      }
+      const showQueue = teamsQueueOn && !teamsCardOn;
+      queue.hidden = !showQueue;
+      teamsList.hidden = teamsQueueOn || teamsCardOn;
+      step.hidden = !isAdmin;
+      document.querySelector("#break-step").hidden = !isAdmin;
+      mins.hidden = isAdmin;
+      mins.textContent = `по ${plan.minutes} мин, перерыв ${plan.pause}`;
+      if (document.activeElement !== input) input.value = String(plan.minutes);
+      if (document.activeElement !== breakInput) breakInput.value = String(plan.pause);
+    }
+
+    let teamsCardOn = false;
+    let teamsCardBlob = null;
+    let teamsCardUrl = "";
+    let teamsCardName = "komandy.png";
+    let teamsCardSnap = "";
+    let teamsCardPaint = 0;
+
+    function teamsCardSnapshot() {
+      const game = teamsGameData();
+      if (!game) return "";
+      return JSON.stringify({
+        id: game.id,
+        size: teamsSize,
+        date: game.date,
+        start: game.start,
+        end: game.end,
+        place: game.place,
+        weekday: game.weekday,
+        slotMinutes: game.slotMinutes || 8,
+        breakMinutes: game.breakMinutes ?? 2,
+        courts: game.courts === 1 ? 1 : 2,
+        groups: teamGroups(),
+        names: board.players.map((player) => [player.id, player.name]),
+      });
+    }
+
+    function hideTeamsCard() {
+      teamsCardPaint += 1;
+      teamsCardOn = false;
+      teamsCardSnap = "";
+      teamsCardBlob = null;
+      document.querySelector("#teams-card").hidden = true;
+      teamsList.hidden = false;
+      renderQueue();
+      if (teamsCardUrl) URL.revokeObjectURL(teamsCardUrl);
+      teamsCardUrl = "";
+    }
+
+    function fitCanvasText(ctx, word, maxWidth) {
+      if (ctx.measureText(word).width <= maxWidth) return word;
+      let cut = word;
+      while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+      return `${cut}…`;
+    }
+
+    function wrapCanvasText(ctx, font, text, maxWidth) {
+      ctx.font = font;
+      const words = String(text).split(/\s+/).filter(Boolean);
+      const lines = [];
+      let line = "";
+      for (const word of words) {
+        const next = line ? `${line} ${word}` : word;
+        if (ctx.measureText(next).width <= maxWidth) line = next;
+        else {
+          if (line) lines.push(line);
+          line = fitCanvasText(ctx, word, maxWidth);
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+
+    function wrapCanvasNames(ctx, font, names, maxWidth) {
+      ctx.font = font;
+      const lines = [];
+      let line = "";
+      for (const raw of names) {
+        const name = fitCanvasText(ctx, raw, maxWidth);
+        const next = line ? `${line} · ${name}` : name;
+        if (ctx.measureText(next).width <= maxWidth) line = next;
+        else {
+          if (line) lines.push(line);
+          line = name;
+        }
+      }
+      if (line) lines.push(line);
+      return lines.length ? lines : ["—"];
+    }
+
+    function fillRoundRect(ctx, x, y, width, height, radius) {
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x, y, width, height, radius);
+      else ctx.rect(x, y, width, height);
+      ctx.fill();
+    }
+
+    function renderTeamsCard(game, groups) {
+      const names = new Map(board.players.map((player) => [player.id, player.name]));
+      const benchAt = groups.length - 1;
+      const blocks = groups.slice(0, benchAt).map((ids, index) => ({
+        title: `Команда ${index + 1}`,
+        color: TEAM_COLORS[index % TEAM_COLORS.length],
+        names: ids.map((id) => names.get(id) || "—"),
+      })).filter((block) => block.names.length);
+      const bench = (groups[benchAt] || []).map((id) => names.get(id) || "—");
+      if (bench.length) blocks.push({ title: "Замена", color: "#5d6b63", names: bench });
+
+      const width = 640;
+      const scale = 2;
+      const pad = 28;
+      const textWidth = width - pad * 2;
+      const nameWidth = textWidth - 18;
+      const titleFont = "700 26px Unbounded, Manrope, sans-serif";
+      const subFont = "700 16px Manrope, sans-serif";
+      const labelFont = "800 13px Manrope, sans-serif";
+      const nameFont = "800 22px Manrope, sans-serif";
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      const titleLines = wrapCanvasText(ctx, titleFont, `${game.weekday}, ${formatDate(game.date)}`, textWidth);
+      const subLines = wrapCanvasText(ctx, subFont, `${formatTime(game)} · ${game.place}`, textWidth);
+      const drawn = blocks.map((block) => ({
+        ...block,
+        nameLines: wrapCanvasNames(ctx, nameFont, block.names, nameWidth),
+      }));
+      const queueFont = "800 18px Manrope, sans-serif";
+      const queueHeadFont = "800 13px Manrope, sans-serif";
+      const plan = queuePlan(game, groups);
+      let height = pad + titleLines.length * 32 + 6 + subLines.length * 22 + 18;
+      for (const block of drawn) height += 18 + block.nameLines.length * 30 + 14;
+      if (plan.order.length) {
+        const queueRows = plan.order.reduce((sum, row) => sum + row.games.length, 0);
+        height += 22 + queueRows * 28 + plan.order.length * 4 + 8;
+      }
+      height += pad - 14;
+
+      canvas.width = width * scale;
+      canvas.height = height * scale;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#f7f3ea";
+      ctx.fillRect(0, 0, width, height);
+      ctx.fillStyle = "#ef4d12";
+      ctx.fillRect(0, 0, width, 6);
+
+      let y = pad;
+      ctx.fillStyle = "#17241c";
+      ctx.font = titleFont;
+      for (const line of titleLines) {
+        ctx.fillText(line, pad, y);
+        y += 32;
+      }
+      y += 4;
+      ctx.fillStyle = "#5d6b63";
+      ctx.font = subFont;
+      for (const line of subLines) {
+        ctx.fillText(line, pad, y);
+        y += 22;
+      }
+      y += 16;
+      for (const block of drawn) {
+        const blockHeight = 18 + block.nameLines.length * 30;
+        ctx.fillStyle = block.color;
+        fillRoundRect(ctx, pad, y + 2, 6, Math.max(blockHeight - 8, 10), 3);
+        ctx.font = labelFont;
+        ctx.fillText(block.title, pad + 18, y);
+        y += 18;
+        ctx.fillStyle = "#17241c";
+        ctx.font = nameFont;
+        for (const line of block.nameLines) {
+          ctx.fillText(line, pad + 18, y);
+          y += 30;
+        }
+        y += 14;
+      }
+      if (plan.order.length) {
+        y += 6;
+        ctx.fillStyle = "#5d6b63";
+        ctx.font = queueHeadFont;
+        ctx.fillText(`Очередь · ${plan.courts === 1 ? "1 кольцо" : "2 кольца"} · ${plan.minutes} мин, перерыв ${plan.pause}`, pad, y);
+        y += 22;
+        for (const row of plan.order) {
+          row.games.forEach((match, index) => {
+            ctx.font = queueFont;
+            ctx.fillStyle = "#5d6b63";
+            ctx.fillText(index === 0 ? row.time : "", pad, y);
+            let x = pad + 78;
+            if (row.games.length > 1) {
+              ctx.fillText(String(index + 1), pad + 62, y);
+            }
+            ctx.fillStyle = TEAM_COLORS[match.a % TEAM_COLORS.length];
+            ctx.beginPath();
+            ctx.arc(x + 8, y + 9, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#17241c";
+            const left = `Команда ${match.a + 1}`;
+            ctx.fillText(left, x + 20, y);
+            const leftWidth = ctx.measureText(left).width;
+            ctx.fillStyle = "#5d6b63";
+            ctx.fillText("—", x + 28 + leftWidth, y);
+            const dash = ctx.measureText("—").width;
+            ctx.fillStyle = TEAM_COLORS[match.b % TEAM_COLORS.length];
+            ctx.beginPath();
+            ctx.arc(x + 46 + leftWidth + dash, y + 9, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#17241c";
+            ctx.fillText(`Команда ${match.b + 1}`, x + 58 + leftWidth + dash, y);
+            y += 28;
+          });
+          y += 4;
+        }
+      }
+
+      return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob), "image/png"));
+    }
+
+    async function paintTeamsCard() {
+      const token = ++teamsCardPaint;
+      const snap = teamsCardSnapshot();
+      const game = teamsGameData();
+      const groups = teamGroups();
+      if (!game || !groups.flat().length) {
+        hideTeamsCard();
+        return;
+      }
+      if (snap === teamsCardSnap && teamsCardBlob) return;
+      try {
+        await document.fonts.load("700 26px Unbounded");
+        await document.fonts.load("800 22px Manrope");
+      } catch {
+        /* картинка соберётся системным шрифтом */
+      }
+      if (token !== teamsCardPaint) return;
+      const blob = await renderTeamsCard(game, groups);
+      if (token !== teamsCardPaint || !blob) return;
+      if (teamsCardUrl) URL.revokeObjectURL(teamsCardUrl);
+      teamsCardBlob = blob;
+      teamsCardUrl = URL.createObjectURL(blob);
+      teamsCardName = `komandy-${game.date}.png`;
+      teamsCardSnap = snap;
+      const img = document.querySelector("#teams-card-img");
+      img.src = teamsCardUrl;
+      img.alt = `${game.weekday}, ${formatDate(game.date)}, ${formatTime(game)}, ${game.place}`;
+      const shareButton = document.querySelector("#teams-share");
+      const mode = teamsSendMode(blob);
+      shareButton.dataset.mode = mode;
+      shareButton.textContent = mode === "share" ? "Отправить" : mode === "copy" ? "Скопировать" : "Скачать";
+      teamsCardOn = true;
+      teamsList.hidden = true;
+      document.querySelector("#teams-queue").hidden = true;
+      document.querySelector("#teams-card").hidden = false;
+    }
+
+    function teamsSendMode(blob) {
+      const desktop = matchMedia("(hover: hover) and (pointer: fine)").matches;
+      if (!desktop) {
+        const file = new File([blob], "komandy.png", { type: "image/png" });
+        if (typeof navigator.canShare === "function" && navigator.canShare({ files: [file] })) return "share";
+      }
+      if (navigator.clipboard?.write && typeof ClipboardItem !== "undefined") return "copy";
+      return "download";
+    }
+
+    function downloadTeamsCard() {
+      if (!teamsCardBlob) return;
+      const url = URL.createObjectURL(teamsCardBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = teamsCardName;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    async function copyTeamsCard() {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === "undefined" || !teamsCardBlob) return false;
+      const png = teamsCardBlob.type === "image/png"
+        ? teamsCardBlob
+        : teamsCardBlob.slice(0, teamsCardBlob.size, "image/png");
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": Promise.resolve(png) })]);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    function applyTeamsFlash() {
+      if (!teamsFlash || Date.now() > teamsFlash.until) {
+        teamsFlash = null;
+        return;
+      }
+      for (const id of teamsFlash.chips) {
+        teamsList.querySelector(`[data-chip="${id}"]`)?.classList.add("flash-move");
+      }
+      for (const index of teamsFlash.teams) {
+        teamsList.querySelector(`[data-team="${index}"]`)?.classList.add("flash-move");
+      }
+    }
+
+    function flashTeamsMove({ chips = [], teams = [] } = {}) {
+      teamsFlash = { chips, teams, until: Date.now() + 1200 };
+      applyTeamsFlash();
+      clearTimeout(teamsFlashTimer);
+      teamsFlashTimer = setTimeout(() => {
+        teamsFlash = null;
+        teamsList.querySelectorAll(".flash-move").forEach((node) => node.classList.remove("flash-move"));
+      }, 1200);
+    }
+
+    function teamGroups() {
+      const layout = teamsGameData()?.teams?.[teamsSize];
+      if (!layout) return [[]];
+      return [...layout.teams.map((team) => team.slice()), layout.bench.slice()];
+    }
+
+    function teamOf(playerId) {
+      return teamGroups().findIndex((group) => group.includes(playerId));
+    }
+
+    function teamIsFull(index) {
+      const groups = teamGroups();
+      return index < groups.length - 1 && groups[index].length >= teamsSize;
+    }
+
+    async function moveToTeam(playerId, index, swapWith = null) {
+      const game = teamsGameData();
+      const next = teamGroups();
+      const bench = next.length - 1;
+      const from = teamOf(playerId);
+      if (!game || !next[index] || from === -1 || from === index) return;
+      const refuse = (message) => {
+        teamsError.textContent = message;
+        teamsPicked = null;
+        renderTeams();
+      };
+      let flash;
+      if (swapWith != null && next[index].includes(swapWith)) {
+        next[from][next[from].indexOf(playerId)] = swapWith;
+        next[index][next[index].indexOf(swapWith)] = playerId;
+        flash = { chips: [playerId, swapWith] };
+      } else if (teamIsFull(index)) {
+        refuse(`В команде ${index + 1} уже ${teamsSize} из ${teamsSize}. Брось игрока на кого-то из неё, чтобы поменять их местами.`);
+        return;
+      } else if (from !== bench && next[from].length === 1) {
+        refuse("Последнего игрока из команды не перенести — можно только поменять местами.");
+        return;
+      } else {
+        next[from] = next[from].filter((id) => id !== playerId);
+        next[index].push(playerId);
+        flash = { chips: [playerId], teams: [index] };
+      }
+      game.teams[teamsSize] = { teams: next.slice(0, bench), bench: next[bench] };
+      teamsPicked = null;
+      teamsError.textContent = "";
+      renderTeams();
+      if (flash) flashTeamsMove(flash);
+      try {
+        const { response, data } = await api(`/api/admin/games/${game.id}/teams/${teamsSize}`, {
+          method: "PUT",
+          admin: true,
+          body: game.teams[teamsSize]
+        });
+        if (data.board) applyBoard(data.board);
+        else if (data.players) applyBoard(data);
+        if (!response.ok) toast(data.error || "Не получилось сохранить команды");
+      } catch {
+        toast("Нет связи. Попробуй ещё раз.");
+        await refresh();
+      }
+    }
+
+    function endTeamsDrag() {
+      if (!teamsDrag) return;
+      teamsDrag.ghost?.remove();
+      teamsDrag.chip.classList.remove("lifted");
+      teamsList.querySelectorAll(".team.over, .team.blocked").forEach((team) => team.classList.remove("over", "blocked"));
+      teamsList.querySelectorAll(".chip.swap").forEach((chip) => chip.classList.remove("swap"));
+      teamsDrag = null;
+    }
+
+    function dropAt(x, y) {
+      const node = document.elementFromPoint(x, y);
+      const team = node?.closest("#teams-list .team") || null;
+      const chip = node?.closest("#teams-list .chip") || null;
+      return { team, swapWith: chip ? Number(chip.dataset.chip) : null };
+    }
+
+    function markDrop(x, y) {
+      const { team, swapWith } = dropAt(x, y);
+      const index = team ? Number(team.dataset.team) : -1;
+      const from = teamsDrag ? teamOf(teamsDrag.id) : -1;
+      const blocked = index !== -1 && index !== from && swapWith == null && teamIsFull(index);
+      teamsList.querySelectorAll(".team").forEach((node) => {
+        node.classList.toggle("over", node === team && index !== from && !blocked);
+        node.classList.toggle("blocked", node === team && blocked);
+      });
+      teamsList.querySelectorAll(".chip.swap").forEach((node) => node.classList.remove("swap"));
+      if (swapWith != null && index !== from) teamsList.querySelector(`[data-chip="${swapWith}"]`)?.classList.add("swap");
+    }
+
+    teamsList.addEventListener("pointerdown", (event) => {
+      const chip = event.target.closest(".chip.movable");
+      if (!chip || event.button !== 0) return;
+      event.preventDefault();
+      chip.setPointerCapture(event.pointerId);
+      teamsDrag = { chip, id: Number(chip.dataset.chip), x: event.clientX, y: event.clientY, ghost: null };
+    });
+
+    teamsList.addEventListener("pointermove", (event) => {
+      if (!teamsDrag) return;
+      const { x, y } = teamsDrag;
+      if (!teamsDrag.ghost) {
+        if (Math.hypot(event.clientX - x, event.clientY - y) < 6) return;
+        teamsDrag.ghost = teamsDrag.chip.cloneNode(true);
+        teamsDrag.ghost.classList.add("ghost");
+        teamsDrag.ghost.classList.remove("picked");
+        teamsDialog.append(teamsDrag.ghost);
+        teamsDrag.chip.classList.add("lifted");
+        teamsPicked = null;
+        teamsList.classList.remove("picking");
+      }
+      teamsDrag.ghost.style.left = `${event.clientX}px`;
+      teamsDrag.ghost.style.top = `${event.clientY}px`;
+      markDrop(event.clientX, event.clientY);
+    });
+
+    teamsList.addEventListener("pointerup", (event) => {
+      if (!teamsDrag) return;
+      const { id, ghost } = teamsDrag;
+      const { team, swapWith } = ghost ? dropAt(event.clientX, event.clientY) : { team: null, swapWith: null };
+      endTeamsDrag();
+      if (ghost) {
+        if (team) moveToTeam(id, Number(team.dataset.team), swapWith);
+        return;
+      }
+      if (teamsPicked != null && teamsPicked !== id && teamOf(teamsPicked) !== teamOf(id)) {
+        moveToTeam(teamsPicked, teamOf(id), id);
+        return;
+      }
+      teamsPicked = teamsPicked === id ? null : id;
+      teamsError.textContent = "";
+      renderTeams();
+    });
+
+    teamsList.addEventListener("pointercancel", endTeamsDrag);
+
+    teamsList.addEventListener("click", (event) => {
+      if (teamsPicked == null || event.target.closest(".chip")) return;
+      const team = event.target.closest(".team");
+      if (team) moveToTeam(teamsPicked, Number(team.dataset.team));
+    });
+
+    document.querySelector(".team-sizes").addEventListener("click", (event) => {
+      if (event.target.closest("[data-view=queue]")) {
+        teamsQueueOn = true;
+        teamsPicked = null;
+        if (teamsCardOn) hideTeamsCard();
+        renderTeams();
+        return;
+      }
+      const button = event.target.closest("[data-size]");
+      if (!button) return;
+      teamsSize = Number(button.dataset.size);
+      teamsQueueOn = false;
+      teamsPicked = null;
+      if (teamsCardOn) hideTeamsCard();
+      renderTeams();
+    });
+
+    document.querySelector("#teams-shuffle").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      const game = teamsGameData();
+      if (!game || button.disabled) return;
+      button.disabled = true;
+      teamsError.textContent = "";
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reduce) {
+        button.classList.remove("shaking");
+        teamsList.classList.remove("shuffling");
+        void button.offsetWidth;
+        button.classList.add("shaking");
+        teamsList.classList.add("shuffling");
+      }
+      try {
+        const { response, data } = await api(`/api/admin/games/${game.id}/teams/shuffle`, { method: "POST", admin: true });
+        if (response.ok) applyBoard(data);
+        else toast(data.error || "Не получилось перемешать");
+      } catch {
+        toast("Нет связи. Попробуй ещё раз.");
+      } finally {
+        const unlock = () => {
+          button.classList.remove("shaking");
+          teamsList.classList.remove("shuffling");
+          button.disabled = false;
+        };
+        if (reduce) unlock();
+        else setTimeout(unlock, 560);
+      }
+    });
+
+    let slotToken = 0;
+    document.querySelector("#slot-minutes").addEventListener("input", async () => {
+      const game = teamsGameData();
+      const minutes = Number(document.querySelector("#slot-minutes").value);
+      if (!game || !Number.isInteger(minutes) || minutes < 4 || minutes > 30) return;
+      if (minutes === clampSlotMinutes(game.slotMinutes || 8)) return;
+      game.slotMinutes = minutes;
+      renderQueue();
+      if (teamsCardOn) paintTeamsCard();
+      const token = ++slotToken;
+      try {
+        const { response, data } = await api(`/api/admin/games/${game.id}/minutes`, {
+          method: "PATCH",
+          admin: true,
+          body: { minutes },
+        });
+        if (token !== slotToken) return;
+        if (data.board) applyBoard(data.board);
+        else if (data.players) applyBoard(data);
+        if (!response.ok) toast(data.error || "Не получилось сохранить минуты");
+      } catch {
+        if (token === slotToken) toast("Нет связи. Попробуй ещё раз.");
+      }
+    });
+
+    let breakToken = 0;
+    document.querySelector("#break-minutes").addEventListener("input", async () => {
+      const game = teamsGameData();
+      const minutes = Number(document.querySelector("#break-minutes").value);
+      if (!game || !Number.isInteger(minutes) || minutes < 0 || minutes > 15) return;
+      if (minutes === clampBreakMinutes(game.breakMinutes ?? 2)) return;
+      game.breakMinutes = minutes;
+      renderQueue();
+      if (teamsCardOn) paintTeamsCard();
+      const token = ++breakToken;
+      try {
+        const { response, data } = await api(`/api/admin/games/${game.id}/break`, {
+          method: "PATCH",
+          admin: true,
+          body: { minutes },
+        });
+        if (token !== breakToken) return;
+        if (data.board) applyBoard(data.board);
+        else if (data.players) applyBoard(data);
+        if (!response.ok) toast(data.error || "Не получилось сохранить перерыв");
+      } catch {
+        if (token === breakToken) toast("Нет связи. Попробуй ещё раз.");
+      }
+    });
+
+    document.querySelector("#teams-card-open").addEventListener("click", () => {
+      teamsPicked = null;
+      teamsError.textContent = "";
+      paintTeamsCard();
+    });
+    document.querySelector("#teams-card-back").addEventListener("click", () => hideTeamsCard());
+    let teamsSending = false;
+    document.querySelector("#teams-share").addEventListener("click", async () => {
+      if (teamsSending || !teamsCardBlob) return;
+      teamsSending = true;
+      const button = document.querySelector("#teams-share");
+      button.disabled = true;
+      try {
+        if (button.dataset.mode === "share") {
+          const file = new File([teamsCardBlob], teamsCardName, { type: "image/png" });
+          try {
+            await navigator.share({ files: [file] });
+          } catch (error) {
+            if (error?.name === "AbortError") return;
+            if (await copyTeamsCard()) toast("Картинка скопирована — вставь в чат", { bad: false });
+            else downloadTeamsCard();
+          }
+          return;
+        }
+        if (button.dataset.mode === "copy") {
+          if (await copyTeamsCard()) toast("Картинка скопирована — вставь в чат", { bad: false });
+          else downloadTeamsCard();
+          return;
+        }
+        downloadTeamsCard();
+      } finally {
+        teamsSending = false;
+        button.disabled = false;
+      }
+    });
+
+    document.querySelector("#close-teams").addEventListener("click", () => teamsDialog.close());
+    teamsDialog.addEventListener("click", (event) => {
+      if (event.target === teamsDialog) teamsDialog.close();
+    });
+    teamsDialog.addEventListener("close", () => {
+      endTeamsDrag();
+      hideTeamsCard();
+      teamsPicked = null;
+      teamsGame = null;
+      collapseHelp(teamsDialog);
+    });
+
+    let ballBusy = false;
+
+    boardEl.addEventListener("click", async (event) => {
+      if (event.target.closest("[data-open-word]")) {
+        openWord();
+        return;
+      }
+      const goTab = event.target.closest("[data-go-tab]");
+      const teamsButton = event.target.closest("[data-teams]");
+      const editPlayer = event.target.closest("[data-edit-player]");
+      const editGame = event.target.closest("[data-edit-game]");
+      if (landscapeBoard() && (goTab || teamsButton || editPlayer || editGame)) return;
+      if (goTab) {
+        setView(goTab.dataset.goTab);
+        return;
+      }
+      if (teamsButton) {
+        openTeams(Number(teamsButton.dataset.teams));
+        return;
+      }
+      if (editPlayer) {
+        editItem("players", playerList, `[data-rename="${editPlayer.dataset.editPlayer}"]`);
+        return;
+      }
+      if (editGame) {
+        editItem("games", gameList, `[data-game-form="${editGame.dataset.editGame}"]`);
+        return;
+      }
+      const page = event.target.closest("[data-page]");
+      if (page) {
+        pageDays(page.dataset.page === "near" ? "near" : Number(page.dataset.page));
+        return;
+      }
+      const button = event.target.closest(".mark");
+      if (!button || saving || ballBusy || wordDialog.open) return;
+      const going = button.getAttribute("aria-pressed") !== "true";
+      await saveMark({
+        playerId: Number(button.dataset.player),
+        gameId: Number(button.dataset.game),
+        going
+      });
+    });
+
+    function dunk(scored) {
+      if (ballBusy || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const ball = document.querySelector(".ball");
+      if (!ball) return;
+      ballBusy = true;
+      stopLogoutHintLoop();
+      boardEl.classList.add("marks-locked");
+      const home = ball.getBoundingClientRect();
+      const gap = document.createElement("span");
+      gap.className = "ball-gap";
+      ball.before(gap);
+
+      const scene = document.createElement("div");
+      scene.className = scored ? "score make" : "score miss";
+      scene.innerHTML = `
+        <div class="score-stage">
+          <div class="rim"></div>
+          <svg class="net" viewBox="0 0 64 48" aria-hidden="true">
+            <path d="M0.6 0.6 L6 47 M11 0.6 L13 47 M21 0.6 L21 47 M32 0.6 V47 M43 0.6 L43 47 M53 0.6 L51 47 M63.4 0.6 L58 47 M3 14 H61 M5 30 H59" fill="none" stroke="rgba(246,241,231,.9)" stroke-width="1.6"/>
+          </svg>
+        </div>`;
+      scene.prepend(ball);
+      document.body.appendChild(scene);
+      ball.classList.add("ball-flight");
+      ball.style.left = `${home.left}px`;
+      ball.style.top = `${home.top}px`;
+      ball.style.width = `${home.width}px`;
+      ball.style.height = `${home.height}px`;
+
+      const centerX = home.left + home.width / 2;
+      const centerY = home.top + home.height / 2;
+      const dx = innerWidth / 2 - centerX;
+      const dy = innerHeight * 0.86 - centerY;
+      const shot = 2.2;
+      const fall = scored
+        ? ball.animate([
+          { transform: "translate(0px, 0px) rotate(0deg) scale(1)" },
+          { transform: `translate(${dx * 0.35}px, ${dy * 0.4}px) rotate(140deg) scale(1.6)`, offset: 0.42 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(280deg) scale(${shot})`, offset: 0.72 },
+          { transform: `translate(${dx}px, ${dy + 120}px) rotate(420deg) scale(${shot})` }
+        ], { duration: 900, easing: "cubic-bezier(0.45, 0.05, 0.7, 0.6)", fill: "forwards" })
+        : ball.animate([
+          { transform: "translate(0px, 0px) rotate(0deg) scale(1)" },
+          { transform: `translate(${(dx + 70) * 0.45}px, ${dy * 0.4}px) rotate(90deg) scale(1.5)`, offset: 0.4 },
+          { transform: `translate(${dx + 78}px, ${dy - 8}px) rotate(180deg) scale(2)`, offset: 0.62 },
+          { transform: `translate(${dx + 170}px, ${dy - 150}px) rotate(250deg) scale(1.7)`, offset: 0.82 },
+          { transform: `translate(${dx + 230}px, ${dy - 20}px) rotate(340deg) scale(1.45)` }
+        ], { duration: 880, easing: "cubic-bezier(0.35, 0.05, 0.55, 0.45)", fill: "forwards" });
+
+      fall.finished.then(() => {
+        scene.remove();
+        document.body.appendChild(ball);
+        ball.getAnimations().forEach((item) => item.cancel());
+        const above = Math.ceil(home.height * shot);
+        ball.style.left = `${home.left}px`;
+        ball.style.top = `${-above}px`;
+        const back = ball.animate([
+          { transform: `translate(70px, 0px) rotate(120deg) scale(${shot})` },
+          { transform: `translate(24px, 40px) rotate(40deg) scale(1.5)`, offset: 0.4 },
+          { transform: `translate(0px, ${home.top + above}px) rotate(0deg) scale(1)` }
+        ], { duration: 700, easing: "cubic-bezier(0.16, 0.8, 0.24, 1)", fill: "forwards" });
+        return back.finished;
+      }).finally(() => {
+        ball.getAnimations().forEach((item) => item.cancel());
+        ball.classList.remove("ball-flight");
+        ball.removeAttribute("style");
+        gap.replaceWith(ball);
+        scene.remove();
+        boardEl.classList.remove("marks-locked");
+        ballBusy = false;
+        if (board.member) startLogoutHintLoop();
+      });
+    }
+
+    async function saveMark(mark) {
+      saving = true;
+      try {
+        const { response, data } = await api("/api/marks", {
+          method: "POST",
+          admin: isAdmin,
+          body: mark
+        });
+        if (response.status === 401 && data.code === "word") {
+          pendingMark = mark;
+          wordError.textContent = "";
+          wordForm.reset();
+          if (!wordDialog.open) wordDialog.showModal();
+          document.querySelector("#word-input").focus();
+          return;
+        }
+        if (data.board) applyBoard(data.board);
+        else if (data.players) applyBoard(data);
+        if (!response.ok) toast(data.error || "Не получилось сохранить отметку");
+        else dunk(mark.going);
+      } catch (error) {
+        toast("Нет связи. Попробуй ещё раз.");
+      } finally {
+        saving = false;
+      }
+    }
+
+    document.querySelector("#close-word").addEventListener("click", () => {
+      pendingMark = null;
+      wordDialog.close();
+    });
+
+    wordDialog.addEventListener("close", () => collapseHelp(wordDialog));
+
+    wordDialog.addEventListener("cancel", () => {
+      pendingMark = null;
+    });
+
+    wordForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      wordError.textContent = "";
+      const { response, data } = await api("/api/word", {
+        method: "POST",
+        body: { word: new FormData(wordForm).get("word") }
+      });
+      if (!response.ok) {
+        wordError.textContent = data.error || "Неверный пароль";
+        return;
+      }
+      const mark = pendingMark;
+      pendingMark = null;
+      wordForm.reset();
+      wordDialog.close();
+      if (mark) await saveMark(mark);
+      else await refresh();
+    });
+
+    document.querySelector("#unlock").addEventListener("click", openWord);
+
+    bugBtn.addEventListener("click", () => {
+      feedbackError.textContent = "";
+      feedbackForm.reset();
+      if (!feedbackDialog.open) feedbackDialog.showModal();
+      document.querySelector("#feedback-input").focus();
+    });
+    document.querySelector("#close-feedback").addEventListener("click", () => feedbackDialog.close());
+    feedbackDialog.addEventListener("click", (event) => {
+      if (event.target === feedbackDialog) feedbackDialog.close();
+    });
+    feedbackForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      feedbackError.textContent = "";
+      const message = new FormData(feedbackForm).get("message");
+      try {
+        const { response, data } = await api("/api/feedback", {
+          method: "POST",
+          body: { message }
+        });
+        if (!response.ok) {
+          feedbackError.textContent = data.error || "Не получилось отправить";
+          return;
+        }
+        feedbackDialog.close();
+        toast("Спасибо, сообщение отправлено");
+        if (isAdmin && view === "logs") renderLogs();
+      } catch {
+        feedbackError.textContent = "Нет связи. Попробуй ещё раз.";
+      }
+    });
+
+    feedbackList.addEventListener("click", async (event) => {
+      const remove = event.target.closest("[data-delete-feedback]");
+      if (!remove) return;
+      if (remove.dataset.confirm !== "yes") {
+        remove.dataset.confirm = "yes";
+        remove.textContent = "Точно?";
+        setTimeout(() => {
+          if (!remove.isConnected) return;
+          remove.dataset.confirm = "";
+          remove.textContent = "Удалить";
+        }, 2500);
+        return;
+      }
+      const id = Number(remove.dataset.deleteFeedback);
+      const { response, data } = await api(`/api/admin/feedback/${id}`, {
+        method: "DELETE",
+        admin: true
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось удалить");
+        return;
+      }
+      toast("Сообщение удалено");
+      renderLogs();
+    });
+
+    findEl.addEventListener("input", () => {
+      filter = findEl.value;
+      renderBoard();
+    });
+
+    adminNav.addEventListener("click", (event) => {
+      const tab = event.target.closest("[data-tab]");
+      if (tab) setView(tab.dataset.tab);
+    });
+
+    document.addEventListener("pointerdown", (event) => {
+      const step = event.target.closest(".step");
+      if (!step || step.disabled) return;
+      event.preventDefault();
+      step.classList.add("pressed");
+    });
+    document.addEventListener("pointerup", (event) => {
+      document.querySelectorAll(".step.pressed").forEach((node) => node.classList.remove("pressed"));
+      const step = event.target.closest(".step");
+      if (!step || step.disabled) return;
+      const input = step.parentElement.querySelector("input");
+      if (!input) return;
+      const min = input.min === "" ? -Infinity : Number(input.min);
+      const max = input.max === "" ? Infinity : Number(input.max);
+      const delta = Number(step.dataset.step);
+      if (input.value === "" && delta < 0 && !input.required) return;
+      const current = input.value === "" ? (Number.isFinite(min) ? min - 1 : 0) : Number(input.value);
+      let next = current + delta;
+      if (Number.isFinite(min)) next = Math.max(min, next);
+      if (Number.isFinite(max)) next = Math.min(max, next);
+      input.value = String(next);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    document.addEventListener("pointercancel", () => {
+      document.querySelectorAll(".step.pressed").forEach((node) => node.classList.remove("pressed"));
+    });
+
+    function setRevealed(button, shown) {
+      const input = button.previousElementSibling;
+      input.type = shown ? "text" : "password";
+      button.setAttribute("aria-pressed", String(shown));
+      button.setAttribute("aria-label", button.getAttribute("aria-label").replace(/^\S+/, shown ? "Скрыть" : "Показать"));
+    }
+
+    for (const button of document.querySelectorAll("[data-reveal]")) {
+      button.addEventListener("click", (event) => {
+        event.preventDefault();
+        const input = button.previousElementSibling;
+        const { selectionStart, selectionEnd } = input;
+        setRevealed(button, input.type === "password");
+        input.focus();
+        input.setSelectionRange(selectionStart, selectionEnd);
+      });
+      button.closest("dialog").addEventListener("close", () => setRevealed(button, false));
+      button.closest("form").addEventListener("reset", () => setRevealed(button, false));
+    }
+
+    let ballSlide = null;
+    let logoutHintTimer = 0;
+    let logoutHintRunning = false;
+    let logoutHintAnim = null;
+
+    function ballSlideMax() {
+      const left = ballBtn.getBoundingClientRect().left;
+      const room = Math.max(0, left - 12);
+      return Math.min(112, room);
+    }
+
+    function clearLogoutHintClasses() {
+      ballDock.classList.remove("hint-enter", "hint-idle", "hint-exit", "hint-away");
+    }
+
+    function cancelLogoutHintAnim() {
+      if (logoutHintAnim) {
+        try { logoutHintAnim.cancel(); } catch (_) {}
+        logoutHintAnim = null;
+      }
+      ballBtn.style.transform = "";
+      ballBtn.style.opacity = "";
+    }
+
+    function pinLogoutHintBall() {
+      const rect = ballBtn.getBoundingClientRect();
+      ballDock.style.setProperty("--hint-left", `${rect.left}px`);
+      ballDock.style.setProperty("--hint-top", `${rect.top}px`);
+      ballDock.style.setProperty("--hint-size", `${rect.width}px`);
+      return rect;
+    }
+
+    function stopLogoutHintLoop() {
+      logoutHintRunning = false;
+      clearTimeout(logoutHintTimer);
+      logoutHintTimer = 0;
+      cancelLogoutHintAnim();
+      clearLogoutHintClasses();
+    }
+
+    function logoutHintAllowed() {
+      return ballDock.classList.contains("can-logout")
+        && !ballBusy
+        && !ballSlide
+        && !ballDock.classList.contains("dragging")
+        && !wordDialog.open
+        && !teamsDialog.open
+        && !feedbackDialog.open
+        && !document.hidden
+        && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function scheduleLogoutHint(fn, ms) {
+      clearTimeout(logoutHintTimer);
+      logoutHintTimer = setTimeout(fn, ms);
+    }
+
+    function startLogoutHintLoop() {
+      if (logoutHintRunning) return;
+      if (!logoutHintAllowed()) return;
+      logoutHintRunning = true;
+      runLogoutHintEnter();
+    }
+
+    function hintEnterFrames(fromX, maxUp, maxDown) {
+      const step = Math.min(52, Math.max(28, Math.round(fromX / 7)));
+      const frames = [];
+      let x = fromX;
+      let rot = Math.round(fromX / step) * 90;
+      frames.push({ transform: `translate(${x}px, 0px) rotate(${rot}deg)`, opacity: 1 });
+      let peak = true;
+      while (x > 0) {
+        const next = Math.max(0, x - step);
+        const dx = x - next;
+        rot -= 90;
+        if (peak) {
+          const up = Math.min(dx, maxUp);
+          frames.push({ transform: `translate(${next}px, ${-up}px) rotate(${rot}deg)`, opacity: 1 });
+        } else {
+          const down = Math.min(dx, maxDown);
+          frames.push({ transform: `translate(${next}px, ${down}px) rotate(${rot}deg)`, opacity: 1 });
+        }
+        x = next;
+        peak = !peak;
+      }
+      const settle = Math.min(10, maxDown);
+      frames.push({ transform: `translate(-8px, ${settle}px) rotate(-22deg)`, opacity: 1 });
+      frames.push({ transform: "translate(4px, 0px) rotate(8deg)", opacity: 1 });
+      frames.push({ transform: "translate(0px, 0px) rotate(0deg)", opacity: 1 });
+      return frames;
+    }
+
+    function runLogoutHintEnter() {
+      if (!logoutHintRunning) return;
+      if (!logoutHintAllowed()) {
+        scheduleLogoutHint(runLogoutHintEnter, 1200);
+        return;
+      }
+      cancelLogoutHintAnim();
+      clearLogoutHintClasses();
+      const rect = pinLogoutHintBall();
+      const fromX = Math.ceil(window.innerWidth - rect.left + 2);
+      const maxUp = Math.max(0, Math.floor(rect.top - 4));
+      const maxDown = Math.max(18, Math.min(48, Math.floor(window.innerHeight - rect.bottom - 8)));
+      ballDock.classList.add("hint-enter");
+      const frames = hintEnterFrames(fromX, maxUp, maxDown);
+      const duration = Math.min(1600, Math.max(640, Math.round(fromX * 3.2)));
+      logoutHintAnim = ballBtn.animate(frames, { duration, easing: "linear", fill: "forwards" });
+      logoutHintAnim.finished.then(() => {
+        if (!logoutHintRunning) return;
+        cancelLogoutHintAnim();
+        runLogoutHintIdle();
+      }).catch(() => {});
+    }
+
+    function runLogoutHintIdle() {
+      if (!logoutHintRunning) return;
+      clearLogoutHintClasses();
+      ballDock.classList.add("hint-idle");
+      scheduleLogoutHint(runLogoutHintExit, 5000);
+    }
+
+    function runLogoutHintExit() {
+      if (!logoutHintRunning) return;
+      if (ballSlide || ballDock.classList.contains("dragging") || ballBusy) {
+        scheduleLogoutHint(runLogoutHintExit, 800);
+        return;
+      }
+      cancelLogoutHintAnim();
+      clearLogoutHintClasses();
+      const rect = pinLogoutHintBall();
+      const toX = -(Math.ceil(rect.left + rect.width + 8));
+      const dist = Math.abs(toX);
+      const roll = (dist / (Math.PI * Math.max(rect.width, 1))) * 360;
+      const duration = Math.min(1400, Math.max(520, Math.round(dist * 2.4)));
+      ballDock.classList.add("hint-exit");
+      logoutHintAnim = ballBtn.animate([
+        { transform: "translate(0px, 0px) rotate(0deg)", opacity: 1 },
+        { transform: `translate(${toX}px, 0px) rotate(${-roll}deg)`, opacity: 1 }
+      ], { duration, easing: "cubic-bezier(0.35, 0.05, 0.2, 1)", fill: "forwards" });
+      logoutHintAnim.finished.then(() => {
+        if (!logoutHintRunning) return;
+        cancelLogoutHintAnim();
+        runLogoutHintAway();
+      }).catch(() => {});
+    }
+
+    function runLogoutHintAway() {
+      if (!logoutHintRunning) return;
+      clearLogoutHintClasses();
+      ballDock.classList.add("hint-away");
+      scheduleLogoutHint(runLogoutHintEnter, 450);
+    }
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        clearTimeout(logoutHintTimer);
+        cancelLogoutHintAnim();
+        clearLogoutHintClasses();
+        if (logoutHintRunning) ballDock.classList.add("hint-idle");
+        return;
+      }
+      if (logoutHintRunning && logoutHintAllowed()) runLogoutHintEnter();
+    });
+
+    window.addEventListener("resize", () => {
+      if (!logoutHintRunning) return;
+      if (ballDock.classList.contains("hint-enter") || ballDock.classList.contains("hint-exit")) {
+        cancelLogoutHintAnim();
+        clearLogoutHintClasses();
+        scheduleLogoutHint(runLogoutHintEnter, 300);
+      }
+    });
+
+    async function doLogout() {
+      stopLogoutHintLoop();
+      await api("/api/logout", { method: "POST" });
+      isAdmin = false;
+      board.member = false;
+      setView("board");
+      await refresh();
+    }
+
+    function resetBallSlide() {
+      ballBtn.style.transform = "";
+      ballDock.classList.remove("dragging", "reveal-logout", "logout-confirm");
+      logoutRail.style.opacity = "";
+      logoutRail.style.transform = "";
+      ballSlide = null;
+      if (board.member) {
+        logoutHintRunning = false;
+        startLogoutHintLoop();
+      }
+    }
+
+    ballBtn.addEventListener("pointerdown", (event) => {
+      if (event.button != null && event.button !== 0) return;
+      if (ballBusy || !ballDock.classList.contains("can-logout")) return;
+      if (ballDock.classList.contains("hint-enter") || ballDock.classList.contains("hint-exit") || ballDock.classList.contains("hint-away")) return;
+      clearTimeout(logoutHintTimer);
+      cancelLogoutHintAnim();
+      clearLogoutHintClasses();
+      ballSlide = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        dx: 0,
+        shift: 0,
+        maxShift: ballSlideMax(),
+        sliding: false,
+        revealed: false
+      };
+      ballBtn.setPointerCapture(event.pointerId);
+    });
+
+    ballBtn.addEventListener("pointermove", (event) => {
+      if (!ballSlide || event.pointerId !== ballSlide.id) return;
+      const dx = event.clientX - ballSlide.x;
+      ballSlide.dx = dx;
+      if (Math.hypot(dx, event.clientY - ballSlide.y) < 8) return;
+      const shift = Math.max(-ballSlide.maxShift, Math.min(0, dx));
+      if (shift >= 0 && !ballDock.classList.contains("dragging")) return;
+      ballSlide.sliding = true;
+      ballSlide.shift = shift;
+      ballDock.classList.add("dragging");
+      ballBtn.style.transform = `translateX(${shift}px)`;
+      if (!ballSlide.revealed && Math.abs(shift) >= 24) {
+        ballSlide.revealed = true;
+        ballDock.classList.add("reveal-logout");
+      }
+    });
+
+    async function finishBallSlide(event) {
+      if (!ballSlide || event.pointerId !== ballSlide.id) return;
+      const need = Math.min(72, Math.max(48, ballSlide.maxShift * 0.55));
+      const logout = ballSlide.sliding && ballSlide.shift <= -need;
+      if (logout) {
+        ballDock.classList.add("reveal-logout", "logout-confirm");
+        ballBtn.style.transform = `translateX(${-Math.min(ballSlide.maxShift, 112)}px)`;
+        await new Promise((resolve) => setTimeout(resolve, 420));
+        resetBallSlide();
+        await doLogout();
+        return;
+      }
+      resetBallSlide();
+    }
+
+    ballBtn.addEventListener("pointerup", finishBallSlide);
+    ballBtn.addEventListener("pointercancel", () => resetBallSlide());
+    ballBtn.addEventListener("click", (event) => {
+      event.preventDefault();
+      if (board.member || ballBusy || wordDialog.open || ballDock.classList.contains("dragging")) return;
+      openWord();
+    });
+
+    const addPlayerForm = document.querySelector("#add-player");
+    const addMeta = addPlayerForm.querySelector("[data-add-meta]");
+    addPlayerForm.querySelector("[data-add-swatches]").innerHTML = swatchButtons("", null);
+    addPlayerForm.querySelector("[data-add-passes]").innerHTML = passChipButtons([], null);
+
+    addPlayerForm.addEventListener("click", (event) => {
+      const swatch = event.target.closest(".swatch");
+      if (swatch) {
+        const already = swatch.getAttribute("aria-pressed") === "true";
+        const color = !swatch.dataset.color || already ? null : swatch.dataset.color;
+        if (!swatch.dataset.color && already) return;
+        setColorPick(addMeta, color);
+        return;
+      }
+      const chip = event.target.closest(".pass-chip");
+      if (!chip) return;
+      const next = readPassPick(addMeta);
+      if (chip.classList.contains("on")) {
+        setPassPick(addMeta, next.filter((day) => day !== chip.dataset.day));
+      } else {
+        setPassPick(addMeta, [...next, chip.dataset.day]);
+      }
+    });
+
+    addPlayerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const color = fields.get("color") || null;
+      const passes = readPassPick(addMeta);
+      const { response, data } = await api("/api/admin/players", {
+        method: "POST",
+        admin: true,
+        body: { name: fields.get("name"), color, passes }
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось добавить");
+        return;
+      }
+      form.reset();
+      setColorPick(addMeta, null);
+      setPassPick(addMeta, []);
+      applyBoard(data);
+      form.querySelector('input[name="name"]').focus();
+    });
+
+    playerList.addEventListener("input", (event) => {
+      const form = event.target.closest("[data-rename]");
+      if (form) syncRenameSave(form);
+    });
+
+    playerList.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const save = form.closest(".player-row")?.querySelector(".btn.save");
+      if (save?.disabled) return;
+      const name = new FormData(form).get("name");
+      if (name === form.dataset.original) {
+        syncRenameSave(form);
+        return;
+      }
+      const id = form.dataset.rename;
+      const { response, data } = await api(`/api/admin/players/${id}`, {
+        method: "PATCH",
+        admin: true,
+        body: { name }
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось сохранить имя");
+        return;
+      }
+      applyBoard(data);
+      flashSaved(playerList.querySelector(`[data-rename="${id}"]`)?.closest(".player-row"));
+      toast("Имя сохранено");
+    });
+
+    playerList.addEventListener("click", async (event) => {
+      const swatch = event.target.closest(".swatch");
+      if (swatch) {
+        const already = swatch.getAttribute("aria-pressed") === "true";
+        if (!swatch.dataset.color && already) return;
+        const color = !swatch.dataset.color || already ? null : swatch.dataset.color;
+        const { response, data } = await api(`/api/admin/players/${swatch.dataset.id}/color`, {
+          method: "PATCH",
+          admin: true,
+          body: { color }
+        });
+        if (response.ok) applyBoard(data);
+        else toast(data.error || "Не получилось сохранить цвет");
+        return;
+      }
+      const chip = event.target.closest(".pass-chip");
+      if (chip) {
+        const pick = chip.closest("[data-pass-pick]");
+        const next = readPassPick(pick);
+        const passes = chip.classList.contains("on")
+          ? next.filter((day) => day !== chip.dataset.day)
+          : [...next, chip.dataset.day];
+        const { response, data } = await api(`/api/admin/players/${chip.dataset.id}/passes`, {
+          method: "PATCH",
+          admin: true,
+          body: { passes }
+        });
+        if (response.ok) applyBoard(data);
+        else toast(data.error || "Не получилось сохранить абонемент");
+        return;
+      }
+      const move = event.target.closest("[data-move]");
+      const remove = event.target.closest("[data-delete-player]");
+      if (move) {
+        const { response, data } = await api(`/api/admin/players/${move.dataset.id}/move`, {
+          method: "POST",
+          admin: true,
+          body: { direction: Number(move.dataset.move) }
+        });
+        if (response.ok) applyBoard(data);
+        return;
+      }
+      if (!remove) return;
+      if (remove.dataset.confirm !== "yes") {
+        remove.dataset.confirm = "yes";
+        remove.textContent = "Точно?";
+        setTimeout(() => {
+          remove.dataset.confirm = "";
+          remove.textContent = "Удалить";
+        }, 2500);
+        return;
+      }
+      const { response, data } = await api(`/api/admin/players/${remove.dataset.deletePlayer}`, {
+        method: "DELETE",
+        admin: true
+      });
+      if (response.ok) applyBoard(data);
+      else toast(data.error || "Не получилось удалить");
+    });
+
+    document.querySelector("#add-venue").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const { response, data } = await api("/api/admin/venues", {
+        method: "POST",
+        admin: true,
+        body: { name: fields.get("name"), mapUrl: fields.get("mapUrl") || null }
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось добавить зал");
+        return;
+      }
+      form.reset();
+      applyBoard(data);
+      form.querySelector("input").focus();
+    });
+
+    function watchFormSave(list, selector) {
+      const sync = (event) => {
+        const form = event.target.closest(selector);
+        if (form) syncFormSave(form);
+      };
+      list.addEventListener("input", sync);
+      list.addEventListener("change", sync);
+    }
+
+    watchFormSave(venueList, "[data-venue-form]");
+    watchFormSave(gameList, "[data-game-form]");
+
+    venueList.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const save = form.querySelector(".btn.save");
+      if (save?.disabled) return;
+      const id = form.dataset.venueForm;
+      const fields = new FormData(form);
+      const { response, data } = await api(`/api/admin/venues/${id}`, {
+        method: "PATCH",
+        admin: true,
+        body: { name: fields.get("name"), mapUrl: fields.get("mapUrl") || null }
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось сохранить зал");
+        return;
+      }
+      applyBoard(data);
+      flashSaved(venueList.querySelector(`[data-venue-form="${id}"]`));
+      toast("Зал сохранён");
+    });
+
+    venueList.addEventListener("click", async (event) => {
+      const remove = event.target.closest("[data-delete-venue]");
+      if (!remove) return;
+      if (remove.dataset.confirm !== "yes") {
+        remove.dataset.confirm = "yes";
+        remove.textContent = "Точно?";
+        setTimeout(() => {
+          remove.dataset.confirm = "";
+          remove.textContent = "Удалить";
+        }, 2500);
+        return;
+      }
+      const { response, data } = await api(`/api/admin/venues/${remove.dataset.deleteVenue}`, {
+        method: "DELETE",
+        admin: true
+      });
+      if (response.ok) applyBoard(data);
+      else toast(data.error || "Не получилось удалить");
+    });
+
+    document.querySelector("#add-game").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const fields = new FormData(form);
+      const { response, data } = await api("/api/admin/games", {
+        method: "POST",
+        admin: true,
+        body: gameBody(fields)
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось создать день");
+        return;
+      }
+      form.reset();
+      applyBoard(data);
+    });
+
+    gameList.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const form = event.target;
+      const save = form.querySelector(".btn.save");
+      if (save?.disabled) return;
+      const id = form.dataset.gameForm;
+      const { response, data } = await api(`/api/admin/games/${id}`, {
+        method: "PATCH",
+        admin: true,
+        body: gameBody(new FormData(form))
+      });
+      if (!response.ok) {
+        toast(data.error || "Не получилось сохранить день");
+        return;
+      }
+      applyBoard(data);
+      flashSaved(gameList.querySelector(`[data-game-form="${id}"]`));
+      toast("День сохранён");
+    });
+
+    gameList.addEventListener("click", async (event) => {
+      const remove = event.target.closest("[data-delete-game]");
+      if (!remove) return;
+      if (remove.dataset.confirm !== "yes") {
+        remove.dataset.confirm = "yes";
+        remove.textContent = "Точно?";
+        setTimeout(() => {
+          remove.dataset.confirm = "";
+          remove.textContent = "Удалить";
+        }, 2500);
+        return;
+      }
+      const { response, data } = await api(`/api/admin/games/${remove.dataset.deleteGame}`, {
+        method: "DELETE",
+        admin: true
+      });
+      if (response.ok) applyBoard(data);
+      else toast(data.error || "Не получилось удалить");
+    });
+
+    function gameBody(fields) {
+      return {
+        date: fields.get("date"),
+        start: fields.get("start"),
+        end: fields.get("end") || null,
+        venueId: Number(fields.get("venueId")),
+        max: Number(fields.get("max")),
+        min: fields.get("min") === "" ? null : Number(fields.get("min")),
+        price: fields.get("price") === "" ? null : Number(fields.get("price")),
+        comment: fields.get("comment") || null,
+        courts: Number(fields.get("courts"))
+      };
+    }
+
+    setInterval(() => {
+      if (!document.hidden && !saving && view === "board" && !wordDialog.open && !teamsDrag) refresh();
+    }, 8000);
+
+    refresh();
+  </script>
+</body>
+</html>
