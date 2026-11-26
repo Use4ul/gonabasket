@@ -1,4 +1,4 @@
-import { db } from "../db/index.js";
+import { db, transaction } from "../db/index.js";
 import { HttpError } from "../http/errors.js";
 import { applyPassMarksForGame } from "../marks/index.js";
 import { BREAK_MINUTES_MAX, BREAK_MINUTES_MIN, SLOT_MINUTES_MAX, SLOT_MINUTES_MIN, clampCourts } from "../teams/index.js";
@@ -29,22 +29,26 @@ export function gamePayload(data) {
 }
 
 export function addGame(payload) {
-  const result = db.prepare(`
-    INSERT INTO games (date, start_time, end_time, place, venue_id, max_players, min_players, price, comment, courts)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(payload.date, payload.start, payload.end, payload.place, payload.venueId, payload.max, payload.min, payload.price, payload.comment, payload.courts);
-  applyPassMarksForGame(Number(result.lastInsertRowid));
+  transaction(() => {
+    const result = db.prepare(`
+      INSERT INTO games (date, start_time, end_time, place, venue_id, max_players, min_players, price, comment, courts)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `).run(payload.date, payload.start, payload.end, payload.place, payload.venueId, payload.max, payload.min, payload.price, payload.comment, payload.courts);
+    applyPassMarksForGame(Number(result.lastInsertRowid));
+  });
 }
 
 export function updateGame(gameId, payload) {
   const current = db.prepare("SELECT id FROM games WHERE id = ?").get(gameId);
   if (!current) return [404, "Игрового дня уже нет"];
-  db.prepare(`
-    UPDATE games
-    SET date = ?, start_time = ?, end_time = ?, place = ?, venue_id = ?, max_players = ?, min_players = ?, price = ?, comment = ?, courts = ?
-    WHERE id = ?
-  `).run(payload.date, payload.start, payload.end, payload.place, payload.venueId, payload.max, payload.min, payload.price, payload.comment, payload.courts, gameId);
-  applyPassMarksForGame(gameId);
+  transaction(() => {
+    db.prepare(`
+      UPDATE games
+      SET date = ?, start_time = ?, end_time = ?, place = ?, venue_id = ?, max_players = ?, min_players = ?, price = ?, comment = ?, courts = ?
+      WHERE id = ?
+    `).run(payload.date, payload.start, payload.end, payload.place, payload.venueId, payload.max, payload.min, payload.price, payload.comment, payload.courts, gameId);
+    applyPassMarksForGame(gameId);
+  });
   return [200, null];
 }
 

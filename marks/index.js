@@ -1,21 +1,18 @@
-import { db } from "../db/index.js";
-import { activePassDays, currentMonth, inPassMonth, weekdayOf } from "../weekdays/index.js";
+import { db, transaction } from "../db/index.js";
+import { activePassDays, currentMonth, inPassMonth, todayIso, weekdayOf } from "../weekdays/index.js";
 
-function todayIso() {
-  const now = new Date();
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-}
+// Отметка по абонементу не ставится, если игрок сам снял себя с этого дня.
+const insertPassMark = db.prepare(`
+  INSERT OR IGNORE INTO marks (player_id, game_id)
+  SELECT ?1, ?2
+  WHERE NOT EXISTS (SELECT 1 FROM skips WHERE player_id = ?1 AND game_id = ?2)
+`);
 
 export function setMark(playerId, gameId, going) {
-  db.exec("BEGIN IMMEDIATE");
-  try {
+  return transaction(() => {
     const player = db.prepare("SELECT id, name FROM players WHERE id = ?").get(playerId);
     const game = db.prepare("SELECT id, date FROM games WHERE id = ?").get(gameId);
-    if (!player || !game) {
-      db.exec("ROLLBACK");
-      return [404, "Уже нечего отмечать"];
-    }
+    if (!player || !game) return [404, "Уже нечего отмечать"];
     const existing = db.prepare(
       "SELECT 1 AS ok FROM marks WHERE player_id = ? AND game_id = ?"
     ).get(playerId, gameId);
@@ -24,15 +21,15 @@ export function setMark(playerId, gameId, going) {
       if (!existing) {
         db.prepare("INSERT INTO marks (player_id, game_id) VALUES (?, ?)").run(playerId, gameId);
       }
-    } else if (existing) {
-      db.prepare("DELETE FROM marks WHERE player_id = ? AND game_id = ?").run(playerId, gameId);
+      db.prepare("DELETE FROM skips WHERE player_id = ? AND game_id = ?").run(playerId, gameId);
+    } else {
+      if (existing) {
+        db.prepare("DELETE FROM marks WHERE player_id = ? AND game_id = ?").run(playerId, gameId);
+      }
+      db.prepare("INSERT OR IGNORE INTO skips (player_id, game_id) VALUES (?, ?)").run(playerId, gameId);
     }
-    db.exec("COMMIT");
     return [200, null, { was, going, player: player.name, game: game.date }];
-  } catch (error) {
-    db.exec("ROLLBACK");
-    throw error;
-  }
+  });
 }
 
 export function applyPassMarksForGame(gameId) {
@@ -41,12 +38,13 @@ export function applyPassMarksForGame(gameId) {
   const day = weekdayOf(game.date);
   const month = currentMonth();
   const players = db.prepare("SELECT id, pass_days, pass_month FROM players").all();
-  const insert = db.prepare("INSERT OR IGNORE INTO marks (player_id, game_id) VALUES (?, ?)");
-  for (const player of players) {
-    if (activePassDays(player.pass_days, player.pass_month, month).includes(day)) {
-      insert.run(player.id, game.id);
+  transaction(() => {
+    for (const player of players) {
+      if (activePassDays(player.pass_days, player.pass_month, month).includes(day)) {
+        insertPassMark.run(player.id, game.id);
+      }
     }
-  }
+  });
 }
 
 export function applyPassMarksForPlayer(playerId, days = null) {
@@ -55,12 +53,12 @@ export function applyPassMarksForPlayer(playerId, days = null) {
   const month = currentMonth();
   const pass = days ?? activePassDays(player.pass_days, player.pass_month, month);
   if (!pass.length) return;
-  const today = todayIso();
-  const games = db.prepare("SELECT id, date FROM games WHERE date >= ?").all(today);
-  const insert = db.prepare("INSERT OR IGNORE INTO marks (player_id, game_id) VALUES (?, ?)");
-  for (const game of games) {
-    if (inPassMonth(game.date, month) && pass.includes(weekdayOf(game.date))) {
-      insert.run(player.id, game.id);
+  const games = db.prepare("SELECT id, date FROM games WHERE date >= ?").all(todayIso());
+  transaction(() => {
+    for (const game of games) {
+      if (inPassMonth(game.date, month) && pass.includes(weekdayOf(game.date))) {
+        insertPassMark.run(player.id, game.id);
+      }
     }
-  }
+  });
 }

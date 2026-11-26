@@ -4,29 +4,6 @@ import { db } from "../db/index.js";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS request_logs (
-    id INTEGER PRIMARY KEY,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    method TEXT NOT NULL,
-    path TEXT NOT NULL,
-    status INTEGER NOT NULL,
-    ms INTEGER NOT NULL,
-    ip TEXT,
-    query TEXT,
-    body TEXT,
-    device TEXT,
-    who TEXT
-  );
-  CREATE INDEX IF NOT EXISTS request_logs_created_at ON request_logs (created_at);
-`);
-
-const logColumns = db.prepare("PRAGMA table_info(request_logs)").all().map((column) => column.name);
-if (!logColumns.includes("query")) db.exec("ALTER TABLE request_logs ADD COLUMN query TEXT");
-if (!logColumns.includes("body")) db.exec("ALTER TABLE request_logs ADD COLUMN body TEXT");
-if (!logColumns.includes("device")) db.exec("ALTER TABLE request_logs ADD COLUMN device TEXT");
-if (!logColumns.includes("who")) db.exec("ALTER TABLE request_logs ADD COLUMN who TEXT");
-
 const SECRET_KEYS = new Set(["password", "word"]);
 
 function redact(value) {
@@ -71,25 +48,16 @@ function headerParts(req, name) {
   return String(value).split(",");
 }
 
-function forwardedClients(req) {
-  const value = req.get?.("forwarded") ?? req.headers?.forwarded ?? "";
-  const found = [];
-  for (const match of String(value).matchAll(/for=(?:"\[([^\]]+)\]"|([^";,\s]+))/gi)) {
-    const ip = normalizeIp(match[1] || match[2]);
-    if (ip) found.push(ip);
-  }
-  return found;
-}
+// Какому заголовку прокси верить. nginx: X-Real-IP; Cloudflare: CF-Connecting-IP.
+// Остальные заголовки клиент может подделать, поэтому их не смотрим.
+const IP_HEADER = (process.env.BASKET_IP_HEADER || "x-real-ip").toLowerCase();
 
 function proxyClient(req) {
-  for (const name of ["cf-connecting-ip", "true-client-ip", "x-real-ip"]) {
-    const ip = headerParts(req, name).map(normalizeIp).find((item) => item && !isLoopback(item));
-    if (ip) return ip;
-  }
+  const ip = headerParts(req, IP_HEADER).map(normalizeIp).find((item) => item && !isLoopback(item));
+  if (ip) return ip;
+  // Последний адрес в X-Forwarded-For дописывает сам прокси ($proxy_add_x_forwarded_for).
   const chain = headerParts(req, "x-forwarded-for").map(normalizeIp).filter(Boolean);
-  const fromChain = chain.findLast((item) => !isLoopback(item));
-  if (fromChain) return fromChain;
-  return forwardedClients(req).findLast((item) => !isLoopback(item)) || "";
+  return chain.findLast((item) => !isLoopback(item)) || "";
 }
 
 export function clientIp(req) {
@@ -125,6 +93,7 @@ function describe(row) {
   if (method === "GET" && pathName === "/") return "Открыл сайт";
   if (method === "GET" && pathName === "/api/board") return "Обновил табло";
   if (method === "POST" && pathName === "/api/word") {
+    if (status === 429) return "Вход закрыт: слишком много попыток";
     return fail ? "Неверный вход по паролю" : "Вошёл по паролю";
   }
   if (method === "POST" && pathName === "/api/marks") {
@@ -255,18 +224,6 @@ const recent = db.prepare(`
   LIMIT 200
 `);
 
-db.exec(`
-  CREATE TABLE IF NOT EXISTS feedback (
-    id INTEGER PRIMARY KEY,
-    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    message TEXT NOT NULL,
-    ip TEXT,
-    device TEXT,
-    who TEXT
-  );
-  CREATE INDEX IF NOT EXISTS feedback_created_at ON feedback (created_at);
-`);
-
 const insertFeedback = db.prepare(
   "INSERT INTO feedback (message, ip, device, who) VALUES (?, ?, ?, ?)"
 );
@@ -323,6 +280,7 @@ export function requestLog(req, res, next) {
   const who = whoOf(req);
   res.on("finish", () => {
     try {
+      if (req.skipLog) return;
       if (req.method === "GET" && (pathName === "/api/board" || pathName === "/api/board/") && who !== "guest") return;
       insertLog.run(
         req.method,

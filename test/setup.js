@@ -28,11 +28,13 @@ export const board = await import("../board/index.js");
 export const auth = await import("../auth/index.js");
 export const log = await import("../log/index.js");
 export const http = await import("../http/index.js");
+export const limit = await import("../limit/index.js");
 
 const { app } = await import("../server.js");
 export { app };
 
 export function reset() {
+  db.exec("DELETE FROM skips");
   db.exec("DELETE FROM teams");
   db.exec("DELETE FROM marks");
   db.exec("DELETE FROM games");
@@ -40,6 +42,7 @@ export function reset() {
   db.exec("DELETE FROM venues");
   db.exec("DELETE FROM request_logs");
   db.exec("DELETE FROM feedback");
+  limit.resetLoginLimits();
 }
 
 export function isoOn(label) {

@@ -225,6 +225,34 @@ test("отметки: было и стало, повтор, чужие id", () =
   assert.equal(marks.setMark(playerId, 999, true)[0], 404);
 });
 
+test("снятая отметка по абонементу не возвращается после правок", () => {
+  const day = upcomingWeekday();
+  const label = weekdays.weekdayOf(day);
+  const venueId = insertVenue("Зал");
+  players.addPlayer("С абонементом", null, [label]);
+  const holder = db.prepare("SELECT id FROM players").get().id;
+  const gameId = insertGame(venueId, day);
+  const marked = () => Boolean(db.prepare("SELECT 1 AS ok FROM marks WHERE player_id = ? AND game_id = ?").get(holder, gameId));
+  assert.equal(marked(), true);
+
+  marks.setMark(holder, gameId, false);
+  const payload = { venueId, date: day, start: "19:00", max: 10, price: 500 };
+  games.updateGame(gameId, games.gamePayload(payload));
+  players.setPlayerPasses(holder, [label]);
+  assert.equal(marked(), false);
+
+  marks.setMark(holder, gameId, true);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM skips").get().n, 0);
+  marks.setMark(holder, gameId, false);
+  marks.setMark(holder, gameId, true);
+  games.updateGame(gameId, games.gamePayload(payload));
+  assert.equal(marked(), true);
+});
+
+test("схема базы помечена последней версией", () => {
+  assert.equal(db.prepare("PRAGMA user_version").get().user_version, 2);
+});
+
 test("команды: мало людей, абонемент не на замене, резерв уходит на замену", () => {
   const day = isoOn("Сб");
   const venueId = insertVenue("Зал");

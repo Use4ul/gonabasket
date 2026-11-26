@@ -1,3 +1,4 @@
+import { TIME_ZONE } from "./tz/index.js";
 import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,7 +21,8 @@ import { board } from "./board/index.js";
 import { DEV, db } from "./db/index.js";
 import { addGame, deleteGame, gamePayload, setBreakMinutes, setSlotMinutes, updateGame } from "./games/index.js";
 import { handleError, objectBody, routeId, sendJson, sendResult, trimSlash } from "./http/index.js";
-import { addFeedback, deleteFeedback, recentFeedback, recentLogs, requestLog } from "./log/index.js";
+import { loginFailed, loginWait } from "./limit/index.js";
+import { addFeedback, clientIp, deleteFeedback, recentFeedback, recentLogs, requestLog } from "./log/index.js";
 import { setMark } from "./marks/index.js";
 import { TEAM_SIZES, rosterOf, setTeams, shuffleTeams } from "./teams/index.js";
 import { addPlayer, deletePlayer, movePlayer, renamePlayer, setPlayerColor, setPlayerPasses } from "./players/index.js";
@@ -76,7 +78,8 @@ app.get("/", (_req, res, next) => {
   });
 });
 
-app.all("/", (_req, res) => {
+app.all("/", (req, res) => {
+  req.skipLog = true;
   sendJson(res, 405, { error: "Метод не поддерживается" });
 });
 
@@ -91,8 +94,15 @@ app.get("/api/board", requireMember, (req, res) => {
 });
 
 app.post("/api/word", (req, res) => {
+  const ip = clientIp(req);
+  const wait = loginWait(ip);
+  if (wait) {
+    sendJson(res, 429, { error: `Слишком много попыток. Попробуй через ${wait} мин` }, { "Retry-After": String(wait * 60) });
+    return;
+  }
   const access = accessFor(req.body.word ?? "");
   if (!access) {
+    loginFailed(ip);
     sendJson(res, 401, { error: "Неверный пароль" });
     return;
   }
@@ -299,11 +309,14 @@ app.put("/api/admin/games/:id/teams/:size", requireAdmin, (req, res) => {
   sendResult(res, 200, null);
 });
 
-app.use("/api", (_req, res) => {
+// Несуществующие адреса — в основном сканеры ботов (/wp-login.php, /.env). В журнал их не пишем.
+app.use("/api", (req, res) => {
+  req.skipLog = true;
   sendJson(res, 404, { error: "Не найдено" });
 });
 
-app.use((_req, res) => {
+app.use((req, res) => {
+  req.skipLog = true;
   res.status(404).type("text/plain; charset=utf-8").send("Не найдено");
 });
 
@@ -318,11 +331,14 @@ if (process.env.BASKET_NO_LISTEN !== "1") {
     if (SECRET_FROM_ENV) console.log("Ключ подписи взят из BASKET_SECRET");
     else console.log("Ключ подписи хранится в data/secret.key");
     console.log("Журнал запросов хранится 7 дней");
+    console.log(`Часовой пояс: ${TIME_ZONE}`);
   });
 
-  process.on("SIGINT", () => {
+  const stop = () => {
     server.close();
     db.close();
     process.exit(0);
-  });
+  };
+  process.on("SIGINT", stop);
+  process.on("SIGTERM", stop);
 }

@@ -1,4 +1,4 @@
-import { db } from "../db/index.js";
+import { db, transaction } from "../db/index.js";
 import { applyPassMarksForPlayer } from "../marks/index.js";
 import { nameKey } from "../validate/index.js";
 import { currentMonth, packPassDays } from "../weekdays/index.js";
@@ -11,10 +11,12 @@ export function addPlayer(name, color = null, passes = []) {
   const order = db.prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 AS n FROM players").get().n;
   const packed = passes.length ? packPassDays(passes) : null;
   const month = passes.length ? currentMonth() : null;
-  const result = db.prepare(
-    "INSERT INTO players (name, name_key, sort_order, row_color, pass_days, pass_month) VALUES (?, ?, ?, ?, ?, ?)"
-  ).run(name, key, order, color, packed, month);
-  if (passes.length) applyPassMarksForPlayer(Number(result.lastInsertRowid), passes);
+  transaction(() => {
+    const result = db.prepare(
+      "INSERT INTO players (name, name_key, sort_order, row_color, pass_days, pass_month) VALUES (?, ?, ?, ?, ?, ?)"
+    ).run(name, key, order, color, packed, month);
+    if (passes.length) applyPassMarksForPlayer(Number(result.lastInsertRowid), passes);
+  });
   return [200, null];
 }
 
@@ -47,8 +49,10 @@ export function setPlayerPasses(playerId, days) {
   if (!current) return [404, "Участника уже нет"];
   const packed = days.length ? packPassDays(days) : null;
   const month = days.length ? currentMonth() : null;
-  db.prepare("UPDATE players SET pass_days = ?, pass_month = ? WHERE id = ?").run(packed, month, playerId);
-  applyPassMarksForPlayer(playerId, days);
+  transaction(() => {
+    db.prepare("UPDATE players SET pass_days = ?, pass_month = ? WHERE id = ?").run(packed, month, playerId);
+    applyPassMarksForPlayer(playerId, days);
+  });
   return [200, null];
 }
 
@@ -60,14 +64,7 @@ export function movePlayer(playerId, direction) {
   if (target >= 0 && target < ids.length) {
     [ids[index], ids[target]] = [ids[target], ids[index]];
     const update = db.prepare("UPDATE players SET sort_order = ? WHERE id = ?");
-    db.exec("BEGIN");
-    try {
-      ids.forEach((id, order) => update.run(order, id));
-      db.exec("COMMIT");
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
-    }
+    transaction(() => ids.forEach((id, order) => update.run(order, id)));
   }
   return [200, null];
 }

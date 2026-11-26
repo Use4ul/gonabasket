@@ -6,6 +6,7 @@ import {
   close,
   cookiesOf,
   db,
+  limit,
   listen,
   log,
   reset,
@@ -242,11 +243,12 @@ test("адрес клиента: прямой сокет, прокси и пет
     log.clientIp(fakeReq("127.0.0.1", { "x-forwarded-for": "127.0.0.1", "x-real-ip": "198.51.100.4" })),
     "198.51.100.4"
   );
+  // Заголовкам, которые прокси не перезаписывает, не верим: их подделает кто угодно.
   assert.equal(
     log.clientIp(fakeReq("127.0.0.1", { "cf-connecting-ip": "203.0.113.50", "x-forwarded-for": "10.0.0.8" })),
-    "203.0.113.50"
+    "10.0.0.8"
   );
-  assert.equal(log.clientIp(fakeReq("127.0.0.1", { forwarded: 'for=192.0.2.10;proto=https' })), "192.0.2.10");
+  assert.equal(log.clientIp(fakeReq("127.0.0.1", { forwarded: 'for=192.0.2.10;proto=https' })), "127.0.0.1");
   assert.equal(log.clientIp(fakeReq("127.0.0.1", { "x-real-ip": "unknown" })), "127.0.0.1");
 
   const response = await fetch(`${base}/api/word`, {
@@ -257,4 +259,34 @@ test("адрес клиента: прямой сокет, прокси и пет
   assert.equal(response.status, 200);
   const row = db.prepare("SELECT ip FROM request_logs WHERE path = '/api/word' ORDER BY id DESC LIMIT 1").get();
   assert.equal(row.ip, "203.0.113.8");
+});
+
+test("после множества неверных паролей вход закрыт, верный тоже ждёт", async () => {
+  for (let i = 0; i < limit.MAX_FAILS; i += 1) {
+    assert.equal((await login("нет")).response.status, 401);
+  }
+  const blocked = await login(WORD);
+  assert.equal(blocked.response.status, 429);
+  assert.match(blocked.data.error, /Слишком много попыток/);
+  assert.ok(Number(blocked.response.headers.get("retry-after")) > 0);
+  limit.resetLoginLimits();
+  assert.equal((await login(WORD)).response.status, 200);
+});
+
+test("счётчик попыток считает адреса раздельно и забывает через 15 минут", () => {
+  const now = 1_000_000;
+  for (let i = 0; i < limit.MAX_FAILS; i += 1) limit.loginFailed("203.0.113.1", now);
+  assert.ok(limit.loginWait("203.0.113.1", now) > 0);
+  assert.equal(limit.loginWait("203.0.113.2", now), 0);
+  assert.equal(limit.loginWait("203.0.113.1", now + 15 * 60 * 1000), 0);
+});
+
+test("запросы ботов к несуществующим адресам не пишутся в журнал", async () => {
+  for (const path of ["/wp-login.php", "/.env", "/api/nope"]) {
+    assert.equal((await api(path)).response.status, 404, path);
+  }
+  assert.equal((await api("/", { method: "POST", body: {} })).response.status, 405);
+  await login("нет");
+  const paths = db.prepare("SELECT path FROM request_logs").all().map((row) => row.path);
+  assert.deepEqual(paths, ["/api/word"]);
 });
