@@ -3,8 +3,8 @@ import { activePassDays, currentMonth, inPassMonth, todayIso, weekdayOf } from "
 
 // Отметка по абонементу не ставится, если игрок сам снял себя с этого дня.
 const insertPassMark = db.prepare(`
-  INSERT OR IGNORE INTO marks (player_id, game_id)
-  SELECT ?1, ?2
+  INSERT OR IGNORE INTO marks (player_id, game_id, by_pass)
+  SELECT ?1, ?2, 1
   WHERE NOT EXISTS (SELECT 1 FROM skips WHERE player_id = ?1 AND game_id = ?2)
 `);
 
@@ -19,7 +19,7 @@ export function setMark(playerId, gameId, going) {
     const was = Boolean(existing);
     if (going) {
       if (!existing) {
-        db.prepare("INSERT INTO marks (player_id, game_id) VALUES (?, ?)").run(playerId, gameId);
+        db.prepare("INSERT INTO marks (player_id, game_id, by_pass) VALUES (?, ?, 0)").run(playerId, gameId);
       }
       db.prepare("DELETE FROM skips WHERE player_id = ? AND game_id = ?").run(playerId, gameId);
     } else {
@@ -61,4 +61,17 @@ export function applyPassMarksForPlayer(playerId, days = null) {
       }
     }
   });
+}
+
+// Снимает отметки, поставленные абонементом, с предстоящих игр в дни, которых больше нет в абонементе.
+// Отметки, которые игрок поставил сам, остаются.
+export function dropPassMarksForPlayer(playerId, days) {
+  const rows = db.prepare(`
+    SELECT g.id, g.date FROM marks m JOIN games g ON g.id = m.game_id
+    WHERE m.player_id = ? AND m.by_pass = 1 AND g.date >= ?
+  `).all(playerId, todayIso());
+  const drop = db.prepare("DELETE FROM marks WHERE player_id = ? AND game_id = ? AND by_pass = 1");
+  for (const game of rows) {
+    if (!days.includes(weekdayOf(game.date))) drop.run(playerId, game.id);
+  }
 }

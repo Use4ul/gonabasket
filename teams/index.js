@@ -75,13 +75,16 @@ function tiersFor(gameId, roster) {
   return { pass, reserve };
 }
 
-/** Абонемент вперёд (в команды), резерв игрового дня — в конец (на замену). */
-function orderForTeams(roster, pass, reserve) {
+function activeOf(roster, reserve) {
+  return roster.filter((id) => !reserve.has(id));
+}
+
+/** Абонемент вперёд. Резерв дня сюда не передаём — он всегда на замене. */
+function orderForTeams(roster, pass) {
   const inRoster = new Set(roster);
   const holders = shuffle(roster.filter((id) => pass.has(id)));
-  const reserves = shuffle(roster.filter((id) => reserve.has(id) && !pass.has(id)));
-  const others = shuffle(roster.filter((id) => !pass.has(id) && !reserve.has(id)));
-  return [...holders, ...others, ...reserves].filter((id) => inRoster.has(id));
+  const others = shuffle(roster.filter((id) => !pass.has(id)));
+  return [...holders, ...others].filter((id) => inRoster.has(id));
 }
 
 function benchRank(id, pass, reserve) {
@@ -90,20 +93,20 @@ function benchRank(id, pass, reserve) {
   return 1;
 }
 
-/** Абонемент не оставляем на замене, если есть кого поставить вместо него. */
+/** Абонемент не оставляем на замене, если есть кого поставить вместо него. Резерв дня в команду не ставим. */
 function ensurePassOffBench(layout, pass, reserve) {
   const teams = layout.teams.map((team) => team.slice());
   const bench = layout.bench.slice();
 
   for (let i = 0; i < bench.length; i += 1) {
     const id = bench[i];
-    if (!pass.has(id)) continue;
+    if (!pass.has(id) || reserve.has(id)) continue;
     let swap = null;
     for (const team of teams) {
       for (let j = 0; j < team.length; j += 1) {
         const other = team[j];
-        if (pass.has(other)) continue;
-        const score = reserve.has(other) ? 2 : 1;
+        if (pass.has(other) || reserve.has(other)) continue;
+        const score = 1;
         if (!swap || score > swap.score) swap = { team, j, score };
       }
     }
@@ -116,12 +119,25 @@ function ensurePassOffBench(layout, pass, reserve) {
   return { teams, bench };
 }
 
+/** Команды только из активного состава; все сверх max — на замене. */
+function finishLayout(layout, roster, pass, reserve) {
+  const active = new Set(activeOf(roster, reserve));
+  const teams = layout.teams
+    .map((team) => team.filter((id) => active.has(id)))
+    .filter((team) => team.length);
+  const inTeams = new Set(teams.flat());
+  const bench = roster.filter((id) => !inTeams.has(id));
+  bench.sort((a, b) => benchRank(a, pass, reserve) - benchRank(b, pass, reserve));
+  return ensurePassOffBench({ teams, bench }, pass, reserve);
+}
+
 function generate(gameId, roster) {
   const { pass, reserve } = tiersFor(gameId, roster);
-  const ordered = orderForTeams(playersFor(roster, 3), pass, reserve);
-  const three = ensurePassOffBench(cut(ordered, 3), pass, reserve);
-  const fivePool = playersFor(members(three), 5);
-  const five = ensurePassOffBench(cut(orderForTeams(fivePool, pass, reserve), 5), pass, reserve);
+  const active = activeOf(roster, reserve);
+  const ordered = orderForTeams(playersFor(active, 3), pass);
+  const three = finishLayout(cut(ordered, 3), roster, pass, reserve);
+  const fivePool = playersFor(active, 5);
+  const five = finishLayout(cut(orderForTeams(fivePool, pass), 5), roster, pass, reserve);
   return { 3: three, 5: five };
 }
 
@@ -132,10 +148,14 @@ function sameSet(layout, roster) {
   return new Set(flat).size === flat.length && flat.every((id) => want.has(id));
 }
 
-function fits(layout, roster, size) {
-  return sameSet(layout, roster)
-    && layout.teams.length === teamCount(roster.length, size)
-    && layout.teams.every((team) => team.length && team.length <= size);
+function fits(layout, roster, size, reserve) {
+  if (!sameSet(layout, roster)) return false;
+  const active = activeOf(roster, reserve);
+  if (layout.teams.length !== teamCount(active.length, size)) return false;
+  if (!layout.teams.every((team) => team.length && team.length <= size)) return false;
+  if (layout.teams.some((team) => team.some((id) => reserve.has(id)))) return false;
+  if ([...reserve].some((id) => !layout.bench.includes(id))) return false;
+  return true;
 }
 
 function closeness(id, team, mates) {
@@ -144,7 +164,8 @@ function closeness(id, team, mates) {
 }
 
 function reconcile(layout, roster, size, mates, pass, reserve) {
-  const want = new Set(roster);
+  const active = activeOf(roster, reserve);
+  const want = new Set(active);
   const seen = new Set();
   const keep = (id) => want.has(id) && !seen.has(id) && seen.add(id);
   const pool = [];
@@ -153,11 +174,12 @@ function reconcile(layout, roster, size, mates, pass, reserve) {
     pool.push(...kept.splice(size));
     return kept;
   }).filter((team) => team.length);
-  const bench = layout.bench.filter(keep);
-  const fresh = roster.filter((id) => !seen.has(id));
-  pool.push(...orderForTeams(fresh, pass, reserve));
+  const fromBench = layout.bench.filter(keep);
+  const bench = [];
+  const fresh = active.filter((id) => !seen.has(id));
+  pool.push(...orderForTeams([...fromBench, ...fresh], pass));
 
-  const count = teamCount(roster.length, size);
+  const count = teamCount(active.length, size);
   while (teams.length > count) {
     const smallest = teams.reduce((best, team) => (team.length < best.length ? team : best));
     teams = teams.filter((team) => team !== smallest);
@@ -190,7 +212,7 @@ function reconcile(layout, roster, size, mates, pass, reserve) {
     }
   }
 
-  if (evenSplit(roster.length, size) && teams.length > 1) {
+  if (evenSplit(active.length, size) && teams.length > 1) {
     for (;;) {
       const big = teams.reduce((best, team) => (team.length > best.length ? team : best));
       const small = teams.reduce((best, team) => (team.length < best.length ? team : best));
@@ -203,7 +225,7 @@ function reconcile(layout, roster, size, mates, pass, reserve) {
       small.push(big.splice(donorAt.index, 1)[0]);
     }
   }
-  return ensurePassOffBench({ teams, bench }, pass, reserve);
+  return finishLayout({ teams, bench }, roster, pass, reserve);
 }
 
 function matesOf(layout) {
@@ -276,8 +298,8 @@ export function teamsFor(gameId, roster) {
   for (const size of TEAM_SIZES) {
     const layout = current[size] || { teams: [], bench: [] };
     const players = playersFor(roster, size);
-    if (fits(layout, players, size)) {
-      result[size] = ensurePassOffBench(layout, pass, reserve);
+    if (fits(layout, players, size, reserve)) {
+      result[size] = finishLayout(layout, roster, pass, reserve);
       if (JSON.stringify(result[size]) !== JSON.stringify(layout)) save(gameId, size, result[size]);
       continue;
     }
@@ -316,6 +338,11 @@ export function clampBreakMinutes(minutes) {
 
 export function clampCourts(value) {
   return Number(value) === 1 ? 1 : DEFAULT_COURTS;
+}
+
+/** 5 на 5 занимает всё поле; параллельные кольца только у троек. */
+export function queueCourts(teamSize, courts = DEFAULT_COURTS) {
+  return Number(teamSize) === 5 ? 1 : clampCourts(courts);
 }
 
 function clockSpan(start, end) {
@@ -439,13 +466,14 @@ export function matchWaves(teamCount, waves, courts = DEFAULT_COURTS) {
 }
 
 export function setTeams(gameId, roster, size, layout) {
+  const { pass, reserve } = tiersFor(gameId, roster);
   const players = playersFor(roster, size);
   if (!players.length) return [400, `Команды по ${size} собираются от ${MIN_PLAYERS[size]} участников`];
   if (!sameSet(layout, players)) return [409, "Состав уже поменялся, команды обновлены"];
-  if (!fits(layout, players, size)) {
-    return [400, `Команд должно быть ${teamCount(players.length, size)}, в каждой не больше ${size} чел.`];
+  const active = activeOf(players, reserve);
+  if (!fits(layout, players, size, reserve)) {
+    return [400, `Команд должно быть ${teamCount(active.length, size)}, в каждой не больше ${size} чел. Резерв дня — на замене.`];
   }
-  const { pass, reserve } = tiersFor(gameId, roster);
-  save(gameId, size, ensurePassOffBench(layout, pass, reserve));
+  save(gameId, size, finishLayout(layout, roster, pass, reserve));
   return [200, null];
 }

@@ -249,8 +249,33 @@ test("снятая отметка по абонементу не возвращ�
   assert.equal(marked(), true);
 });
 
+test("отказ от абонемента снимает его отметки, свои отметки игрока остаются", () => {
+  const day = upcomingWeekday();
+  const label = weekdays.weekdayOf(day);
+  const venueId = insertVenue("Зал");
+  players.addPlayer("С абонементом", null, [label]);
+  players.addPlayer("Сам записался", null, [label]);
+  const [holder, manual] = db.prepare("SELECT id FROM players ORDER BY id").all().map((row) => row.id);
+  const gameId = insertGame(venueId, day);
+  const marked = (id) => Boolean(db.prepare("SELECT 1 AS ok FROM marks WHERE player_id = ? AND game_id = ?").get(id, gameId));
+  assert.equal(marked(holder), true);
+
+  // второй игрок снялся и записался сам: отметка теперь его, а не абонемента
+  marks.setMark(manual, gameId, false);
+  marks.setMark(manual, gameId, true);
+
+  players.setPlayerPasses(holder, []);
+  players.setPlayerPasses(manual, []);
+  assert.equal(marked(holder), false);
+  assert.equal(marked(manual), true);
+
+  // абонемент вернули: отметка снова ставится
+  players.setPlayerPasses(holder, [label]);
+  assert.equal(marked(holder), true);
+});
+
 test("схема базы помечена последней версией", () => {
-  assert.equal(db.prepare("PRAGMA user_version").get().user_version, 2);
+  assert.equal(db.prepare("PRAGMA user_version").get().user_version, 3);
 });
 
 test("команды: мало людей, абонемент не на замене, резерв уходит на замену", () => {
@@ -288,6 +313,65 @@ test("команды: мало людей, абонемент не на заме
   assert.equal(shuffled.bench.includes(pass), false);
   const flat = [...shuffled.teams.flat(), ...shuffled.bench].sort((a, b) => a - b);
   assert.deepEqual(flat, roster.slice().sort((a, b) => a - b));
+});
+
+test("резерв дня не входит в команды", () => {
+  const day = upcomingWeekday();
+  const venueId = insertVenue("Зал");
+  const gameId = insertGame(venueId, day, 15);
+  const ids = [];
+  for (let i = 0; i < 18; i += 1) {
+    players.addPlayer(`Игрок ${i}`, null, []);
+    ids.push(db.prepare("SELECT id FROM players WHERE name = ?").get(`Игрок ${i}`).id);
+    marks.setMark(ids[i], gameId, true);
+  }
+  const roster = teams.rosterOf(gameId);
+  assert.equal(roster.length, 18);
+  const dayReserve = new Set(roster.slice(15));
+  teams.shuffleTeams(gameId, roster);
+  const three = JSON.parse(db.prepare("SELECT data FROM teams WHERE game_id = ? AND size = 3").get(gameId).data);
+  assert.equal(three.teams.length, 5);
+  assert.equal(three.teams.flat().length, 15);
+  assert.equal(three.bench.length, 3);
+  assert.ok([...dayReserve].every((id) => three.bench.includes(id)));
+  assert.ok(three.teams.every((team) => team.every((id) => !dayReserve.has(id))));
+  const five = JSON.parse(db.prepare("SELECT data FROM teams WHERE game_id = ? AND size = 5").get(gameId).data);
+  assert.equal(five.teams.length, 3);
+  assert.equal(five.teams.flat().length, 15);
+  assert.equal(five.bench.length, 3);
+  assert.ok([...dayReserve].every((id) => five.bench.includes(id)));
+  assert.ok(five.teams.every((team) => team.every((id) => !dayReserve.has(id))));
+
+  const bad = {
+    teams: [roster.slice(0, 5), roster.slice(5, 10), roster.slice(10, 15), roster.slice(15, 18)],
+    bench: [],
+  };
+  assert.equal(teams.setTeams(gameId, roster, 5, bad)[0], 400);
+
+  const view = board.board();
+  const game = view.games.find((item) => item.id === gameId);
+  assert.equal(game.teams[3].teams.length, 5);
+  assert.equal(game.teams[5].teams.length, 3);
+  assert.ok(game.teams[5].bench.every((id) => roster.includes(id)));
+
+  const wide = insertGame(venueId, day, 20);
+  for (const id of ids) marks.setMark(id, wide, true);
+  players.addPlayer("Игрок 18", null, []);
+  players.addPlayer("Игрок 19", null, []);
+  const extra = db.prepare("SELECT id FROM players WHERE name IN ('Игрок 18', 'Игрок 19') ORDER BY name").all();
+  for (const row of extra) marks.setMark(row.id, wide, true);
+  const full = teams.rosterOf(wide);
+  assert.equal(full.length, 20);
+  teams.shuffleTeams(wide, full);
+  const fours = JSON.parse(db.prepare("SELECT data FROM teams WHERE game_id = ? AND size = 5").get(wide).data);
+  assert.equal(fours.teams.length, 4);
+  assert.equal(fours.bench.length, 0);
+  assert.equal(teams.queueCourts(5, 2), 1);
+  assert.equal(teams.queueCourts(3, 2), 2);
+  const fiveWaves = teams.matchWaves(fours.teams.length, 3, teams.queueCourts(5, 2));
+  assert.ok(fiveWaves.every((wave) => wave.length === 1));
+  const threeWaves = teams.matchWaves(4, 3, teams.queueCourts(3, 2));
+  assert.ok(threeWaves.every((wave) => wave.length === 2));
 });
 
 test("очередь игр реже повторяет соперников", () => {

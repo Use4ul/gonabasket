@@ -53,7 +53,8 @@
       height: 100%;
       min-height: 0;
       overflow: hidden;
-      padding: calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+      /* снизу место под мяч «Сообщить о баге», чтобы он не закрывал галочки */
+      padding: calc(18px + env(safe-area-inset-top)) 16px calc(64px + env(safe-area-inset-bottom));
     }
 
     header {
@@ -621,10 +622,7 @@
       font-size: 13px;
       font-weight: 600;
       line-height: 1.3;
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 2;
-      overflow: hidden;
+      overflow-wrap: anywhere;
     }
 
     .count-block { margin-top: auto; padding-top: 10px; }
@@ -1837,7 +1835,7 @@
     }
 
     @media (max-width: 640px) {
-      .wrap { padding: calc(10px + env(safe-area-inset-top)) 10px calc(12px + env(safe-area-inset-bottom)); }
+      .wrap { padding: calc(10px + env(safe-area-inset-top)) 10px calc(64px + env(safe-area-inset-bottom)); }
       header { margin-bottom: 10px; }
       .brand { gap: 10px; }
       .ball-dock, .ball-btn, .ball, .ball-gap { width: 40px; height: 40px; }
@@ -2121,7 +2119,7 @@
           <h3>Игровые дни</h3>
           <button class="info-btn" type="button" data-info aria-expanded="false" aria-controls="help-games" title="Справка" aria-label="Справка">i</button>
         </div>
-        <p class="panel-help" id="help-games" hidden>Сначала добавь зал — потом его можно выбрать в игровом дне. Кольца — сколько площадок занято сразу: на каждом играют две команды. По умолчанию 2.</p>
+        <p class="panel-help" id="help-games" hidden>Сначала добавь зал — потом его можно выбрать в игровом дне. Кольца — для игр 3 на 3: сколько площадок занято сразу, на каждом играют две команды. По умолчанию 2. Игра 5 на 5 всегда занимает всё поле.</p>
         <form id="add-game" class="grid">
           <label>Дата
             <input name="date" type="date" required>
@@ -2271,7 +2269,7 @@
         </div>
         <button class="header-btn" id="close-teams" type="button">Закрыть</button>
       </div>
-      <p class="panel-help" id="help-teams" hidden>Перетащи игрока в другую команду или в «Замену» — или нажми на игрока, а потом на команду. Если команда заполнена, брось игрока на кого-то из неё — они поменяются местами. Кнопка «Очередь» показывает, кто с кем играет. На двух кольцах две пары выходят сразу. Соперники повторяются как можно реже. Одна игра по умолчанию 8 минут, перерыв 2. И то и другое можно поменять.</p>
+      <p class="panel-help" id="help-teams" hidden>Перетащи игрока в другую команду или в «Замену» — или нажми на игрока, а потом на команду. Если команда заполнена, брось игрока на кого-то из неё — они поменяются местами. Кто сверх лимита дня, всегда на замене — в команды их не ставим. Кнопка «Очередь» показывает, кто с кем играет. В тройках на двух кольцах две пары выходят сразу, если команд хотя бы четыре. В пятёрках одна пара занимает всё поле. Соперники повторяются как можно реже. Одна игра по умолчанию 8 минут, перерыв 2. И то и другое можно поменять.</p>
       <p class="teams-sub" id="teams-sub"></p>
       <div class="teams-toolbar">
         <div class="team-sizes">
@@ -3533,16 +3531,22 @@
       return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
     }
 
+    function queueCourts(teamSize, courts) {
+      return Number(teamSize) === 5 ? 1 : Number(courts) === 1 ? 1 : 2;
+    }
+
     function queuePlan(game, groups) {
       const teams = groups.slice(0, -1).filter((team) => team.length);
       const minutes = clampSlotMinutes(game?.slotMinutes || 8);
       const pause = clampBreakMinutes(game?.breakMinutes ?? 2);
-      const courts = game?.courts === 1 ? 1 : 2;
+      const size = teamsSize;
+      const courts = queueCourts(size, game?.courts);
       const slots = game ? sessionSlots(game.start, game.end, minutes, teams.length, pause) : 0;
       return {
         minutes,
         pause,
         courts,
+        size,
         teams,
         order: matchWaves(teams.length, slots, courts).map((wave, index) => ({
           time: clockPlus(game.start, index * (minutes + pause)),
@@ -3554,7 +3558,7 @@
     function renderQueue() {
       const queue = document.querySelector("#teams-queue");
       const game = teamsGameData();
-      const plan = game ? queuePlan(game, teamGroups()) : { order: [], minutes: 8, pause: 2, courts: 2, teams: [] };
+      const plan = game ? queuePlan(game, teamGroups()) : { order: [], minutes: 8, pause: 2, courts: 2, size: teamsSize, teams: [] };
       const step = document.querySelector("#queue-step");
       const mins = document.querySelector("#queue-mins");
       const input = document.querySelector("#slot-minutes");
@@ -3758,7 +3762,7 @@
         y += 6;
         ctx.fillStyle = "#5d6b63";
         ctx.font = queueHeadFont;
-        ctx.fillText(`Очередь · ${plan.courts === 1 ? "1 кольцо" : "2 кольца"} · ${plan.minutes} мин, перерыв ${plan.pause}`, pad, y);
+        ctx.fillText(`Очередь · ${plan.size === 5 ? "" : `${plan.courts === 1 ? "1 кольцо" : "2 кольца"} · `}${plan.minutes} мин, перерыв ${plan.pause}`, pad, y);
         y += 22;
         for (const row of plan.order) {
           row.games.forEach((match, index) => {

@@ -4,6 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import { nameKey } from "../validate/index.js";
+import { activePassDays, monthOf, weekdayOf } from "../weekdays/index.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const DEV = process.env.BASKET_DEV === "1";
@@ -180,6 +181,23 @@ const MIGRATIONS = [
         PRIMARY KEY (player_id, game_id)
       );
     `);
+  },
+
+  // 3. Признак «отметку поставил абонемент»: такие отметки снимаются, если игрок отказался от абонемента.
+  //    Старые отметки на дни действующего абонемента считаем поставленными абонементом.
+  () => {
+    addColumns("marks", [["by_pass", "INTEGER NOT NULL DEFAULT 0"]]);
+    const rows = db.prepare(`
+      SELECT m.player_id, m.game_id, g.date, p.pass_days, p.pass_month
+      FROM marks m JOIN games g ON g.id = m.game_id JOIN players p ON p.id = m.player_id
+      WHERE p.pass_month IS NOT NULL
+    `).all();
+    const flag = db.prepare("UPDATE marks SET by_pass = 1 WHERE player_id = ? AND game_id = ?");
+    for (const row of rows) {
+      if (activePassDays(row.pass_days, row.pass_month, monthOf(row.date)).includes(weekdayOf(row.date))) {
+        flag.run(row.player_id, row.game_id);
+      }
+    }
   },
 ];
 

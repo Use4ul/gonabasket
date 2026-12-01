@@ -1,5 +1,5 @@
 import { db, transaction } from "../db/index.js";
-import { applyPassMarksForPlayer } from "../marks/index.js";
+import { applyPassMarksForPlayer, dropPassMarksForPlayer } from "../marks/index.js";
 import { nameKey } from "../validate/index.js";
 import { currentMonth, packPassDays } from "../weekdays/index.js";
 
@@ -51,6 +51,7 @@ export function setPlayerPasses(playerId, days) {
   const month = days.length ? currentMonth() : null;
   transaction(() => {
     db.prepare("UPDATE players SET pass_days = ?, pass_month = ? WHERE id = ?").run(packed, month, playerId);
+    dropPassMarksForPlayer(playerId, days);
     applyPassMarksForPlayer(playerId, days);
   });
   return [200, null];
